@@ -2,9 +2,10 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import solc from 'solc'
+import wrapper from 'solc/wrapper.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const cache = path.join(root, '.cache')
@@ -29,20 +30,24 @@ const upstream = {
 }
 const remappings = ['@openzeppelin/=openzeppelin/', '@nomad-xyz/=nomad/']
 
-async function sourceArchive(name, [repo, revision, expected]) {
+async function verifiedDownload(file, url, expected) {
   mkdirSync(cache, { recursive: true })
-  const archive = path.join(cache, `${name}-${revision}.tar.gz`)
-  const clean = path.join(cache, name)
-  if (!existsSync(archive)) {
-    const url = `https://codeload.github.com/${repo}/tar.gz/${revision}`
+  const digest = data => createHash('sha256').update(data).digest('hex')
+  const local = path.join(cache, file)
+  if (!existsSync(local)) {
     const response = await fetch(url, { signal: AbortSignal.timeout(25_000) })
-    if (!response.ok) throw new Error(`Could not fetch ${repo} at ${revision}: ${response.status}`)
+    if (!response.ok) throw new Error(`Could not fetch ${url}: ${response.status}`)
     const data = Buffer.from(await response.arrayBuffer())
-    if (createHash('sha256').update(data).digest('hex') !== expected) throw new Error(`Unexpected archive digest for ${name}`)
-    writeFileSync(archive, data)
+    if (digest(data) !== expected) throw new Error(`Unexpected digest for ${file}`)
+    writeFileSync(local, data)
   }
-  const digest = createHash('sha256').update(readFileSync(archive)).digest('hex')
-  if (digest !== expected) throw new Error(`Unexpected archive digest for ${name}`)
+  if (digest(readFileSync(local)) !== expected) throw new Error(`Unexpected digest for ${file}`)
+  return local
+}
+
+async function sourceArchive(name, [repo, revision, expected]) {
+  const archive = await verifiedDownload(`${name}-${revision}.tar.gz`, `https://codeload.github.com/${repo}/tar.gz/${revision}`, expected)
+  const clean = path.join(cache, name)
   rmSync(clean, { recursive: true, force: true })
   mkdirSync(clean, { recursive: true })
   execFileSync('tar', ['-xzf', archive, '-C', clean, '--strip-components=1'])
@@ -71,7 +76,12 @@ function loadSources() {
 }
 
 async function build() {
-  await Promise.all(Object.entries(upstream).map(([name, pin]) => sourceArchive(name, pin)))
+  const version = 'soljson-v0.7.6+commit.7338295f.js'
+  const [compilerFile] = await Promise.all([
+    verifiedDownload('solc-0.7.6.cjs', `https://binaries.soliditylang.org/bin/${version}`, 'b94e69dfb056b3e26080f805ab43b668afbc0ac70bf124bfb7391ecfc0172ad2'),
+    ...Object.entries(upstream).map(([name, pin]) => sourceArchive(name, pin)),
+  ])
+  const solc = wrapper(createRequire(import.meta.url)(compilerFile))
   const sources = loadSources()
   const outputSelection = Object.fromEntries(Object.entries(contractPaths).map(([name, file]) => [
     file, { [name]: ['abi', 'evm.bytecode.object', 'evm.bytecode.linkReferences', 'evm.deployedBytecode.object'] }

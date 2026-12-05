@@ -12,7 +12,7 @@ npm run build
 npm test
 ```
 
-The build downloads exact, checksum-verified GitHub archives and compiles only the transitive imports of the selected production contracts with Solidity 0.7.6, optimizer 200 and deterministic metadata. The source list is in `artifacts/sources.json`. The build enforces the 24,576-byte EVM runtime code cap. Generated artifacts and the local source cache are ignored by Git.
+The build verifies the checksums of the pinned upstream archives and official Solidity 0.7.6 compiler binary. It compiles only the transitive imports of the selected production contracts, with optimizer 200 and deterministic metadata. The source list is in `artifacts/sources.json`. The build enforces the 24,576-byte EVM runtime code cap. Generated artifacts and the local source cache are ignored by Git.
 
 ## Register a deployment
 
