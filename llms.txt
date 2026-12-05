@@ -1,0 +1,23 @@
+# PuppySwap
+
+> PuppySwap is a DogeOS Chikyū EVM testnet DEX with Aerodrome-derived stable and volatile AMM pools, voting escrow, gauges, and a Slipstream concentrated-liquidity extension.
+
+The testnet chain ID is 6281971. Contract source and dry-run output describe the intended deployment. The receipt-backed record described in the deployment runbook establishes verified addresses and transactions.
+
+## Overview
+
+- [Repository README](https://raw.githubusercontent.com/0xAell/PuppySwap/main/README.md): Project scope, component map, network settings, and setup.
+- [Repository guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/AGENTS.md): Where to find each component and how to run its checks.
+
+## Contracts and deployment
+
+- [Legacy AMM deployment](https://raw.githubusercontent.com/0xAell/PuppySwap/main/src/PuppyDeployment.sol): Solidity wiring for the router, voting escrow, gauges, rewards, and demo pools.
+- [Foundry integration tests](https://raw.githubusercontent.com/0xAell/PuppySwap/main/test/PuppyDeployment.t.sol): Tests for swaps, liquidity, pool fees, votes, and gauge emissions.
+- [Slipstream guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/slipstream/README.md): Concentrated-liquidity build, gauge registration, and Anvil smoke test.
+- [DogeOS deployment runbook](https://raw.githubusercontent.com/0xAell/PuppySwap/main/docs/deployment.md): Testnet simulation, deployment, and verification of receipts and addresses.
+
+## Web and licensing
+
+- [Web app guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/app/README.md): Swap and deposit UI setup and deployment manifest requirements.
+- [License inventory](https://raw.githubusercontent.com/0xAell/PuppySwap/main/docs/licenses.md): Upstream revisions, applicable licenses, and source reproduction.
+- [Security policy](https://raw.githubusercontent.com/0xAell/PuppySwap/main/SECURITY.md): Vulnerability reporting channel.

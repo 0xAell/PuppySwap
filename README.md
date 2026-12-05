@@ -1,6 +1,18 @@
 # PuppySwap
 
-PuppySwap is an automated market maker for the DogeOS Chikyū testnet. It uses Aerodrome’s legacy stable and volatile pool contracts, descended from Velodrome v2, with a PuppySwap deployment and web interface. The [Slipstream extension](slipstream/README.md) adds a separate concentrated-liquidity factory, NFT positions, router, and gauges.
+PuppySwap is a decentralized exchange (DEX) for the DogeOS Chikyū EVM testnet. Its Solidity contracts use Aerodrome’s legacy stable and volatile automated market maker (AMM), descended from Velodrome v2. The Slipstream extension adds concentrated liquidity with NFT positions, a separate router, and gauges. Voting escrow and gauges route token emissions to pools through votes.
+
+## Repository map
+
+| Area | Start here |
+| --- | --- |
+| Legacy AMM, voting escrow, gauges, and emissions | [Solidity integration](src/PuppyDeployment.sol) and [Foundry integration tests](test/PuppyDeployment.t.sol) |
+| Concentrated liquidity, position NFTs, and gauges | [Slipstream build and local smoke test](slipstream/README.md) |
+| Swap and liquidity interface | [Web app setup](app/README.md) |
+| DogeOS deployment and onchain verification | [Deployment runbook](docs/deployment.md) |
+| Upstream revisions and reuse terms | [License inventory](docs/licenses.md) |
+
+Use the [plain-text documentation index](llms.txt) to fetch individual documents and [AGENTS.md](AGENTS.md) for checkout, navigation, and validation commands.
 
 ## Testnet
 
@@ -12,7 +24,7 @@ PuppySwap is an automated market maker for the DogeOS Chikyū testnet. It uses A
 | RPC | `https://rpc.testnet.dogeos.com/` |
 | Explorer | [DogeOS L2Scan](https://dogeos-testnet.l2scan.co/) |
 
-The legacy test deployment can seed a PUP/WDOGE volatile pool and a test stable pool. The web interface reads reserves and quotes from the deployment, and supports swaps and liquidity deposits through an injected EVM wallet. Use testnet assets only. The [deployment runbook](docs/deployment.md) covers simulation, broadcasting, and receipt verification. The [DogeOS developer quickstart](https://docs.dogeos.com/en/developers/developer-quickstart) lists the network parameters and faucet guidance.
+The legacy test deployment can seed a PUP/WDOGE volatile pool and a test stable pool. The web interface reads reserves and quotes from the deployment, and supports swaps and liquidity deposits through an injected EVM wallet. Use testnet assets only. The receipt verifier writes confirmed addresses and transaction hashes to `deployments/dogeos-testnet.json`. Use that record to confirm a live deployment. The [deployment runbook](docs/deployment.md) covers simulation, broadcasting, and verification. The [DogeOS developer quickstart](https://docs.dogeos.com/en/developers/developer-quickstart) lists the network parameters and faucet guidance.
 
 ## Development
 
