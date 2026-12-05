@@ -73,9 +73,10 @@ function selections() {
 }
 
 function updateAction() {
-  $('connect').disabled = busy
+  $('connect').disabled = busy || !deployment
   $('connect').textContent = account ? (walletChain === chainId ? account.slice(0, 6) + '…' + account.slice(-4) : 'Switch to DogeOS') : 'Connect wallet'
-  $('trade').textContent = !account ? 'Connect wallet' : walletChain !== chainId ? 'Switch to DogeOS' : mode === 'swap' ? 'Swap' : 'Add liquidity'
+  if (!deployment) $('trade').textContent = 'Trading unavailable'
+  else $('trade').textContent = !account ? 'Connect wallet' : walletChain !== chainId ? 'Switch to DogeOS' : mode === 'swap' ? 'Swap' : 'Add liquidity'
   $('trade').disabled = busy || !deployment || Boolean(account && walletChain === chainId && !pendingOrder)
   for (const id of fields) $(id).disabled = busy || !deployment
 }
@@ -212,7 +213,7 @@ async function walletState(ask = false) {
 }
 
 async function connect() {
-  if (busy) return
+  if (!deployment || busy) return
   busy = true
   updateAction()
   try {
@@ -333,9 +334,13 @@ async function start() {
   updateAction()
   try {
     const response = await fetch(new URL('deployment.json', document.baseURI), { cache: 'no-store' })
+    if (response.status === 404) {
+      status('Testnet preview. Trading opens when the deployment is verified.')
+      return
+    }
     if (!response.ok) throw new Error('The deployment manifest is unavailable.')
     let data
-    try { data = await response.json() } catch { throw new Error('The deployment manifest is unavailable.') }
+    try { data = await response.json() } catch { throw new Error('The deployment manifest is invalid.') }
     const config = validateDeployment(data)
     const [rpcChain, factory] = await Promise.all([
       client.getChainId(),

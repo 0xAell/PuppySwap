@@ -5,17 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f1e8">
     <meta name="description" content="Swap test tokens and supply liquidity on the DogeOS Chikyū testnet.">
-    <title>PuppySwap • DogeOS Testnet</title>
+    <link rel="canonical" href="https://0xaell.github.io/PuppySwap/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PuppySwap">
+    <meta property="og:title" content="PuppySwap · DogeOS Chikyū Testnet">
+    <meta property="og:description" content="Swap test tokens and supply liquidity on the DogeOS Chikyū testnet.">
+    <meta property="og:url" content="https://0xaell.github.io/PuppySwap/">
+    <meta property="og:image" content="https://0xaell.github.io/PuppySwap/brand/social-preview.jpg">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" content="PuppySwap wordmark and an illustrated puppy framed by swap arrows.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="/brand/favicon.png">
+    <title>PuppySwap · DogeOS Chikyū Testnet</title>
   </head>
   <body>
     <div class="site">
       <header class="top">
         <a class="brand" href="./" aria-label="PuppySwap home">
-          <span class="paw" aria-hidden="true"><i></i></span><span>PuppySwap</span>
+          <img class="brand-mark" src="/brand/puppyswap-mark.webp" alt="" width="44" height="44">
+          <span>PuppySwap</span>
         </a>
         <div class="account">
           <span class="network"><span class="dot"></span>DogeOS testnet</span>
-          <button class="connect" id="connect" type="button">Connect wallet</button>
+          <button class="connect" id="connect" type="button" disabled>Connect wallet</button>
         </div>
       </header>
       <main>
@@ -23,6 +36,10 @@
           <h1>Trade on <br>DogeOS<span>.</span></h1>
           <p>Swap test tokens and supply liquidity on Chikyū.</p>
           <a class="plain-link" href="https://faucet.testnet.dogeos.com/" target="_blank" rel="noopener noreferrer">Get test DOGE <span aria-hidden="true">↗</span></a>
+          <picture class="hero-art">
+            <source media="(max-width: 525px)" srcset="/brand/hero-small.webp">
+            <img src="/brand/hero.webp" alt="" width="1200" height="800" decoding="async">
+          </picture>
         </section>
         <section class="exchange" aria-label="Trade panel">
           <div class="switcher" role="group" aria-label="Order type">
@@ -70,7 +87,10 @@
           </dl>
         </section>
       </main>
-      <footer><span>PuppySwap</span><span>Chikyū testnet · Test assets only</span></footer>
+      <footer>
+        <a class="plain-link" href="https://github.com/0xAell/PuppySwap">Source on GitHub</a>
+        <span>Chikyū testnet · Test assets only</span>
+      </footer>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
