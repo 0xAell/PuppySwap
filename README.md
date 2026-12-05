@@ -1,5 +1,7 @@
 # PuppySwap
 
+**[Public testnet site](https://0xaell.github.io/PuppySwap/)**
+
 PuppySwap is a decentralized exchange (DEX) for the DogeOS Chikyū EVM testnet. Its Solidity contracts use Aerodrome’s legacy stable and volatile automated market maker (AMM), descended from Velodrome v2. The Slipstream extension adds concentrated liquidity with NFT positions, a separate router, and gauges. Voting escrow and gauges route token emissions to pools through votes.
 
 ![PuppySwap, a DEX on DogeOS testnet](docs/brand/banner.jpg)

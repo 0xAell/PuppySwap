@@ -9,6 +9,6 @@
 | [Favicon](../../app/public/brand/favicon.png) | 64 × 64 | Browser tab |
 | [Website hero](../../app/public/brand/hero.webp) | 1200 × 800 | Desktop trade page |
 | [Mobile hero](../../app/public/brand/hero-small.webp) | 760 × 298 | Small-screen trade page |
-| [Social preview](social-preview.jpg) | 1280 × 640 | Share card artwork |
+| [Social preview](../../app/public/brand/social-preview.jpg) | 1280 × 640 | Share card artwork |
 
 The illustrations and mark were made for PuppySwap with ImageGen. The favicon is a smaller export of the same mark.
