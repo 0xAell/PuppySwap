@@ -1,6 +1,6 @@
 # PuppySwap repository guide
 
-PuppySwap builds a DEX for DogeOS Chikyū testnet (EVM chain ID `6281971`). Start with [README.md](README.md) for scope and [llms.txt](llms.txt) for plain-text documentation links.
+PuppySwap builds a DEX for DogeOS Chikyū testnet (EVM chain ID `6281971`). Start with [README.md](README.md) for scope, [architecture](docs/architecture.md) for component boundaries, and [llms.txt](llms.txt) for plain-text documentation links.
 
 ## Where to look
 

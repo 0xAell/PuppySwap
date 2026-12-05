@@ -11,7 +11,7 @@ npm run dev
 npm run build
 ```
 
-The static build goes to `dist/` and supports subpath hosting. Supply `public/deployment.json` using the root deployment tooling. The manifest identifies the router, its default pool factory, and the supported test tokens. A missing or invalid manifest keeps transaction controls disabled.
+The static build goes to `dist/` and supports subpath hosting. It includes the web app license as `LICENSE.txt` and bundled dependency notices as `THIRD_PARTY_LICENSES.md`. Supply `public/deployment.json` using the root deployment tooling. The manifest identifies the router, its default pool factory, and the supported test tokens. A missing or invalid manifest keeps transaction controls disabled.
 
 Use test tokens only. The wallet signing prompts show the token approvals and the final transaction.
 

@@ -14,7 +14,11 @@
 
 At this pin, `Aero.sol`, `Minter.sol`, `ProtocolForwarder.sol`, and `RewardsDistributor.sol` carry separate GPL-3.0-or-later headers. Several interfaces and libraries have MIT headers. One upstream test utility carries AGPL-3.0-only. When reusing those files, preserve their headers and terms. [Pinned contract and test sources](https://github.com/aerodrome-finance/contracts/tree/a5fae2e87e490d6b10f133e28cc11bcc58c5346a)
 
-The optional Slipstream build pins revision `5b529b4d418a6d2e394391a153dfbd0c98de937d`, whose dated change took effect January 1, 2026. Its source installer verifies archive checksums and the compilation uses the production import graph. The PuppySwap descriptor supplies original position metadata. [Exact Slipstream license](https://github.com/aerodrome-finance/slipstream/blob/5b529b4d418a6d2e394391a153dfbd0c98de937d/LICENSE.md)
+The optional Slipstream build pins revision `5b529b4d418a6d2e394391a153dfbd0c98de937d`, whose license sets January 1, 2026 as the latest change date. Its source installer verifies archive checksums and the compilation uses the production import graph. The PuppySwap descriptor supplies original position metadata. [Exact Slipstream license](https://github.com/aerodrome-finance/slipstream/blob/5b529b4d418a6d2e394391a153dfbd0c98de937d/LICENSE.md)
+
+## Web distribution
+
+The web build includes the original MIT license and Vite’s bundled dependency notices in its output. [Hosted web app license](https://0xaell.github.io/PuppySwap/LICENSE.txt) · [Hosted dependency notices](https://0xaell.github.io/PuppySwap/THIRD_PARTY_LICENSES.md)
 
 ## Reproducing a deployment
 

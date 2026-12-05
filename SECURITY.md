@@ -1,6 +1,6 @@
 # Security policy
 
-The active scope is PuppySwap’s DogeOS Chikyū testnet contracts and web interface. Use test tokens and a dedicated testnet wallet. Check the [deployment record](docs/deployment.md) for canonical addresses before approving tokens or signing a transaction.
+The active scope is PuppySwap’s DogeOS Chikyū contracts, deployment tooling, and web interface. Use test tokens and a dedicated testnet wallet. Use the receipt-verified deployment record described in the [deployment runbook](docs/deployment.md) to identify contract addresses before signing.
 
 ## Report a vulnerability
 

@@ -12,3 +12,10 @@
 | [Social preview](../../app/public/brand/social-preview.jpg) | 1280 × 640 | Share card artwork |
 
 The illustrations and mark were made for PuppySwap with ImageGen. The favicon is a smaller export of the same mark.
+
+## Website screenshots
+
+These screenshots were captured from the public testnet preview.
+
+- [Desktop](screenshots/desktop.png)
+- [Mobile](screenshots/mobile.png)

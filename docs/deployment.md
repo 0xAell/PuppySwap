@@ -33,7 +33,7 @@ forge script script/DeployPuppySwap.s.sol:DeployPuppySwap \
 
 For an external wallet, use the wallet's supported testnet signing interface to approve the simulated transactions in order. Check each receipt before submitting the next transaction. If a transaction reverts, reconcile the already-confirmed transactions and the current nonce before continuing.
 
-Generate the deployment record and web manifest after every transaction confirms. The verifier checks sender, nonce, calldata, value, successful receipts, deployed bytecode, pool wiring, and role assignments.
+Generate the deployment record and web manifest after every transaction confirms. The verifier checks sender, nonce, calldata, value, successful receipts, presence of deployed contract code, pool wiring, and role assignments.
 
 ```sh
 npm --prefix app ci
@@ -52,4 +52,4 @@ The verifier writes `deployments/dogeos-testnet.json` and `app/public/deployment
 
 ## Roles
 
-The voting governor and emergency council initially point to the administrator. The escrow-based ProtocolGovernor is deployed for testing and requires an explicit role change to take over voter governance. The initial testnet token allocation and seed LP tokens belong to the administrator. The team emission rate starts at zero.
+The voting governor and emergency council initially point to the administrator. The deployment script includes the escrow-based ProtocolGovernor for testing and requires an explicit role change to take over voter governance. The initial testnet token allocation and seed LP tokens belong to the administrator. The team emission rate starts at zero.
