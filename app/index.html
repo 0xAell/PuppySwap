@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f1e8">
+    <meta name="description" content="Swap test tokens and supply liquidity on the DogeOS Chikyū testnet.">
+    <title>PuppySwap • DogeOS Testnet</title>
+  </head>
+  <body>
+    <div class="site">
+      <header class="top">
+        <a class="brand" href="./" aria-label="PuppySwap home">
+          <span class="paw" aria-hidden="true"><i></i></span><span>PuppySwap</span>
+        </a>
+        <div class="account">
+          <span class="network"><span class="dot"></span>DogeOS testnet</span>
+          <button class="connect" id="connect" type="button">Connect wallet</button>
+        </div>
+      </header>
+      <main>
+        <section class="hero">
+          <h1>Trade on <br>DogeOS<span>.</span></h1>
+          <p>Swap test tokens and supply liquidity on Chikyū.</p>
+          <a class="plain-link" href="https://faucet.testnet.dogeos.com/" target="_blank" rel="noopener noreferrer">Get test DOGE <span aria-hidden="true">↗</span></a>
+        </section>
+        <section class="exchange" aria-label="Trade panel">
+          <div class="switcher" role="group" aria-label="Order type">
+            <button id="swap-mode" class="tab" type="button" aria-pressed="true">Swap</button>
+            <button id="liquidity-mode" class="tab" type="button" aria-pressed="false">Add liquidity</button>
+          </div>
+          <form id="trade-form">
+            <div class="amount-field" id="from-box">
+              <div class="field-top"><label for="amount-a" id="label-a">You pay</label><span id="balance-a"></span></div>
+              <div class="field-body">
+                <input id="amount-a" autocomplete="off" inputmode="decimal" placeholder="0.00">
+                <label class="token"><span class="coin one" aria-hidden="true"></span><select id="token-a" aria-label="First token" disabled></select></label>
+              </div>
+            </div>
+            <button class="flip" type="button" id="direction" aria-label="Reverse token direction" disabled>↓</button>
+            <div class="amount-field receive">
+              <div class="field-top"><label for="amount-b" id="label-b">You receive</label><span id="balance-b"></span></div>
+              <div class="field-body">
+                <input id="amount-b" autocomplete="off" inputmode="decimal" placeholder="0.00" readonly>
+                <label class="token"><span class="coin two" aria-hidden="true"></span><select id="token-b" aria-label="Second token" disabled></select></label>
+              </div>
+            </div>
+            <div class="details">
+              <label for="pool-type">Pool type</label>
+              <select id="pool-type" disabled><option value="volatile">Volatile</option><option value="stable">Stable</option></select>
+              <label for="slippage">Slippage tolerance</label>
+              <span class="slippage"><input id="slippage" type="number" inputmode="decimal" min="0.01" max="5" step="0.01" value="0.5" disabled><span>%</span></span>
+              <span id="limit-label" hidden>Minimum received</span><output id="limit" hidden></output>
+            </div>
+            <p class="status" id="status" role="status">Checking deployment…</p>
+            <button class="action" id="trade" type="submit" disabled>Swap</button>
+            <a id="receipt" class="plain-link receipt" target="_blank" rel="noopener noreferrer" hidden>View transaction ↗</a>
+          </form>
+        </section>
+        <section class="market" aria-labelledby="pool-heading">
+          <div class="market-title">
+            <h2 id="pool-heading">Selected pool</h2>
+            <a class="plain-link" id="pool-link" target="_blank" rel="noopener noreferrer" hidden>View pool ↗</a>
+          </div>
+          <dl>
+            <div><dt id="reserve-label-a">First reserve</dt><dd id="reserve-a">—</dd></div>
+            <div><dt id="reserve-label-b">Second reserve</dt><dd id="reserve-b">—</dd></div>
+            <div><dt>Swap fee</dt><dd id="fee">—</dd></div>
+            <div><dt>Your LP tokens</dt><dd id="shares">—</dd></div>
+          </dl>
+        </section>
+      </main>
+      <footer><span>PuppySwap</span><span>Chikyū testnet · Test assets only</span></footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

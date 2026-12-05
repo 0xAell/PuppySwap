@@ -1,0 +1,23 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["vendor/aerodrome/lib"]
+solc = "0.8.19"
+evm_version = "paris"
+hardfork = "osaka"
+optimizer = true
+optimizer_runs = 200
+fs_permissions = [{ access = "read-write", path = "./.local" }]
+remappings = [
+  "contracts/=vendor/aerodrome/contracts/",
+  "forge-std/=vendor/aerodrome/lib/forge-std/src/",
+  "ds-test/=vendor/aerodrome/lib/ds-test/src/",
+  "@openzeppelin/=vendor/aerodrome/lib/openzeppelin-contracts/",
+  "@opengsn/=vendor/aerodrome/lib/gsn/packages/",
+  "@uniswap/v3-core/=vendor/aerodrome/lib/v3-core/",
+]
+
+[rpc_endpoints]
+dogeos_testnet = "https://rpc.testnet.dogeos.com/"

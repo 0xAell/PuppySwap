@@ -1,0 +1,40 @@
+# DogeOS testnet deployment
+
+PuppySwap targets DogeOS Chikyū Testnet (chain ID `6281971`). The deployment uses DogeOS's canonical wrapped DOGE contract, `0x5300000000000000000000000000000000000004`, for the legacy router's native DOGE methods.
+
+| Network resource | Link |
+| --- | --- |
+| RPC | [DogeOS Chikyū JSON-RPC](https://rpc.testnet.dogeos.com/) |
+| Explorer | [DogeOS L2Scan](https://dogeos-testnet.l2scan.co/) |
+| Faucet | [DogeOS test DOGE](https://faucet.testnet.dogeos.com/) |
+
+## Simulate
+
+Install Foundry, fetch recursive submodules, and use a funded testnet deployer. The admin defaults to the deployer. If they differ, the admin needs to accept the Minter team role and ProtocolGovernor veto role after deployment. Other administrative roles and the demo LP tokens go to the configured admin during setup.
+
+```sh
+git submodule update --init --recursive
+mkdir -p .local
+export PUPPY_DEPLOYER=0xYOUR_TESTNET_DEPLOYER
+forge test
+forge script script/DeployPuppySwap.s.sol:DeployPuppySwap --rpc-url dogeos_testnet
+```
+
+The script installs the AMM, router, voting escrow, gauge and reward factories, distributor, minter, and governor contracts. It seeds PUP/WDOGE and a test stable pair by default, spending 0.5 test DOGE plus network fees. Use `PUPPY_SEED_DEMO=false` to skip the demo assets and pools. A dry run saves prospective addresses and unsigned transaction data. Re-simulate if the sender nonce changes before the first signed transaction. The liquidity transactions use simulation-time deadlines.
+
+## Broadcast and verify
+
+Review the simulated chain ID, sender, admin, transaction calls, and native DOGE spend. Use a dedicated Foundry keystore or an approved external signer. With a Foundry keystore:
+
+```sh
+forge script script/DeployPuppySwap.s.sol:DeployPuppySwap \
+  --rpc-url dogeos_testnet --account puppyswap-testnet --broadcast --slow
+```
+
+For an external wallet, use the wallet's supported testnet signing interface to approve the simulated transactions in order. Check each receipt before submitting the next transaction. If a transaction reverts, reconcile the already-confirmed transactions and the current nonce before continuing.
+
+Publish a deployment manifest after matching the transactions to successful testnet receipts and checking the deployed contract wiring against the prospective addresses. The app reads its network and address manifest from `app/public/deployment.json`. Keep local keys, dry runs, and temporary wallet artifacts out of Git.
+
+## Roles
+
+The voting governor and emergency council initially point to the administrator. The escrow-based ProtocolGovernor is deployed for testing and requires an explicit role change to take over voter governance. The initial testnet token allocation and seed LP tokens belong to the administrator. The team emission rate starts at zero.

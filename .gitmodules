@@ -1,0 +1,3 @@
+[submodule "vendor/aerodrome"]
+	path = vendor/aerodrome
+	url = https://github.com/aerodrome-finance/contracts.git

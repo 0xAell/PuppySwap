@@ -1,0 +1,16 @@
+{
+  "name": "@puppyswap/slipstream",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test scripts/build.test.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "solc": "0.7.6",
+    "viem": "2.58.10"
+  }
+}
