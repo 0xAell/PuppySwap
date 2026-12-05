@@ -22,11 +22,23 @@ First deploy the legacy contracts. The legacy address JSON from the root deploym
 npm run deploy -- ../.local/deployment-addresses.json ../.local/slipstream-addresses.json
 ```
 
-The default run checks chain ID 6281971, verifies the legacy Voter and registry agree, and estimates the largest creation transaction. It does not send transactions. To deploy and register the extension, use the registry owner’s dedicated testnet signer, funded with test DOGE. Set `SLIPSTREAM_PRIVATE_KEY_FILE` to a local file containing the key, then append `--broadcast`. `SLIPSTREAM_RPC_URL` is optional and must return chain ID 6281971. Use a single signer process for a checkpoint file.
+The default run is read-only. It checks chain ID 6281971, verifies the legacy Voter and registry agree, and estimates gas for creating the pool implementation. To deploy and register the extension, use the registry owner’s dedicated testnet signer, funded with test DOGE. For the CLI, set `SLIPSTREAM_PRIVATE_KEY_FILE` to a local file containing the key, then append `--broadcast`. `SLIPSTREAM_RPC_URL` is optional and must return chain ID 6281971. Use a single signer process for a checkpoint file.
 
 The deployment records receipt hashes before waiting for confirmation and addresses after confirmation. To resume an interrupted run, reuse the same output file, legacy manifest and signer. Review any reverted or replaced transaction in the explorer before editing the checkpoint. The command initializes the position manager and fee modules before approving the factory in the shared registry.
 
 Next, use the CL factory’s `createPool(tokenA, tokenB, tickSpacing, sqrtPriceX96)` with a reviewed initial price. Use the Voter’s `createGauge(CLFactory, pool)` for whitelisted assets before minting a position. Read `Voter.gauges(pool)` and `CLPool.nft()` to verify the wiring. Use the CL position manager, quoter and router for minting and execution. The root legacy UI only supports the legacy Router ABI.
+
+## Local integration smoke test
+
+Start a fresh Anvil instance with `anvil --chain-id 6281971 --gas-limit 10000000`. Use a disposable funded Anvil signer for both deployments and all smoke transactions. Run the root deployment with demo pools enabled after installing the root test suite’s `MockWETH` runtime bytecode at the Chikyū wrapped DOGE address (`0x5300000000000000000000000000000000000004`) via `anvil_setCode`. From the root checkout, `forge inspect MockWETH deployedBytecode` produces that runtime bytecode.
+
+Set `SLIPSTREAM_RPC_URL=http://127.0.0.1:8545` and supply the local CLI signer file. Deploy and register Slipstream against the local legacy JSON with `--broadcast` as above. Then run the smoke test against both local manifests and the same signer. Each run needs a fresh pool at tick spacing 100.
+
+```sh
+npm run smoke:local -- ../.local/deployment-addresses.json ../.local/slipstream-addresses.json
+```
+
+This workflow creates and gauges a pool, checks position metadata, compares a quote to an executed swap, and checks NFT custody after staking and withdrawal. The smoke command requires a direct loopback Anvil RPC.
 
 ## Upstream sources
 

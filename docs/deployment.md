@@ -33,7 +33,22 @@ forge script script/DeployPuppySwap.s.sol:DeployPuppySwap \
 
 For an external wallet, use the wallet's supported testnet signing interface to approve the simulated transactions in order. Check each receipt before submitting the next transaction. If a transaction reverts, reconcile the already-confirmed transactions and the current nonce before continuing.
 
-Publish a deployment manifest after matching the transactions to successful testnet receipts and checking the deployed contract wiring against the prospective addresses. The app reads its network and address manifest from `app/public/deployment.json`. Keep local keys, dry runs, and temporary wallet artifacts out of Git.
+Generate the deployment record and web manifest after every transaction confirms. The verifier checks sender, nonce, calldata, value, successful receipts, deployed bytecode, pool wiring, and role assignments.
+
+```sh
+npm --prefix app ci
+node script/generate-deployment.mjs
+```
+
+For an external wallet, pass the dry-run file and the wallet transaction hashes in the same order. The hash file is a JSON array of transaction hashes.
+
+```sh
+node script/generate-deployment.mjs \
+  --broadcast broadcast/DeployPuppySwap.s.sol/6281971/dry-run/run-latest.json \
+  --hashes .local/submitted-hashes.json
+```
+
+The verifier writes `deployments/dogeos-testnet.json` and `app/public/deployment.json`. Add `--check-only` to verify without writing. Keep local keys, dry runs, and temporary wallet artifacts out of Git.
 
 ## Roles
 
