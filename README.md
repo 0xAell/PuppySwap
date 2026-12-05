@@ -1,52 +1,54 @@
-# PuppySwap
+# <img src="app/public/brand/puppyswap-mark.webp" width="44" height="44" alt=""> PuppySwap
 
-**[Public testnet site](https://0xaell.github.io/PuppySwap/)**
+**[Open the public testnet preview](https://0xaell.github.io/PuppySwap/)** · [Architecture](docs/architecture.md) · [Deployment runbook](docs/deployment.md)
 
-PuppySwap is a decentralized exchange (DEX) for the DogeOS Chikyū EVM testnet. Its Solidity contracts use Aerodrome’s legacy stable and volatile automated market maker (AMM), descended from Velodrome v2. The Slipstream extension adds concentrated liquidity with NFT positions, a separate router, and gauges. Voting escrow and gauges route token emissions to pools through votes.
+PuppySwap is a decentralized exchange for DogeOS Chikyū. It brings together a swap and liquidity interface, stable and volatile pools, voting escrow and gauges, and a Slipstream extension for concentrated liquidity.
 
-![PuppySwap, a DEX on DogeOS testnet](docs/brand/banner.jpg)
+![PuppySwap banner with a cream puppy framed by swap arrows](docs/brand/banner.jpg)
 
-## Repository map
+## Product preview
 
-| Area | Start here |
+The public site shows the web interface on DogeOS Chikyū Testnet (chain ID `6281971`). Swaps and deposits become available after the app validates a receipt-backed deployment manifest against the testnet RPC. The preview below shows the current interface while trading is disabled.
+
+[![Desktop screenshot of the PuppySwap testnet preview, showing the swap form and pool panel](docs/brand/screenshots/desktop.png)](https://0xaell.github.io/PuppySwap/)
+
+<details>
+<summary>Mobile preview</summary>
+
+<img src="docs/brand/screenshots/mobile.png" width="320" alt="Mobile screenshot of the PuppySwap testnet preview, with network, wallet, swap and pool controls">
+
+</details>
+
+## Components
+
+| Component | Scope |
 | --- | --- |
-| Legacy AMM, voting escrow, gauges, and emissions | [Solidity integration](src/PuppyDeployment.sol) and [Foundry integration tests](test/PuppyDeployment.t.sol) |
-| Concentrated liquidity, position NFTs, and gauges | [Slipstream build and local smoke test](slipstream/README.md) |
-| Swap and liquidity interface | [Web app setup](app/README.md) and [visual assets](docs/brand/README.md) |
-| DogeOS deployment and onchain verification | [Deployment runbook](docs/deployment.md) |
-| Upstream revisions and reuse terms | [License inventory](docs/licenses.md) |
+| [Web app](app/README.md) | Quotes swaps and liquidity deposits against the legacy router. An EVM wallet signs and sends transactions. |
+| [AMM and voting contracts](src/PuppyDeployment.sol) | Wires the Aerodrome-derived stable and volatile pools, PUP voting escrow, gauges, and emissions. |
+| [Slipstream](slipstream/README.md) | Adds concentrated-liquidity pools, a separate router and quoter, position NFTs, and gauges. |
+| [Deployment verification](script/generate-deployment.mjs) | Checks receipts, contract code presence, pool wiring, and administrative roles, and writes the deployment record and web manifest. |
 
-Use the [plain-text documentation index](llms.txt) to fetch individual documents and [AGENTS.md](AGENTS.md) for checkout, navigation, and validation commands.
+## Build and verify
 
-## Testnet
-
-| Setting | Value |
-| --- | --- |
-| Network | DogeOS Chikyū Testnet |
-| Chain ID | `6281971` |
-| Gas currency | Testnet DOGE |
-| RPC | `https://rpc.testnet.dogeos.com/` |
-| Explorer | [DogeOS L2Scan](https://dogeos-testnet.l2scan.co/) |
-
-The legacy test deployment can seed a PUP/WDOGE volatile pool and a test stable pool. The web interface reads reserves and quotes from the deployment, and supports swaps and liquidity deposits through an injected EVM wallet. Use testnet assets only. The receipt verifier writes confirmed addresses and transaction hashes to `deployments/dogeos-testnet.json`. Use that record to confirm a live deployment. The [deployment runbook](docs/deployment.md) covers simulation, broadcasting, and verification. The [DogeOS developer quickstart](https://docs.dogeos.com/en/developers/developer-quickstart) lists the network parameters and faucet guidance.
-
-## Development
-
-Install [Foundry](https://getfoundry.sh/) and Node.js 24. Clone with the upstream code and its pinned dependencies, then run the contract and app checks.
+Use Node.js 24 for the web app and [Foundry](https://getfoundry.sh/) for the legacy contracts.
 
 ```sh
 git clone --recurse-submodules https://github.com/0xAell/PuppySwap.git
 cd PuppySwap
-forge test
 npm --prefix app ci
-npm --prefix app test
-npm --prefix app run build
+npm --prefix app run dev
 ```
 
-Run `npm --prefix app run dev` to serve the app locally. Supply the manifest at `app/public/deployment.json` as described in the [web app README](app/README.md). The app disables transactions until it can validate the manifest against the configured chain and router.
+Run `forge test` for the legacy contracts and `npm --prefix app test` for the web app. The [Slipstream runbook](slipstream/README.md) covers the concentrated-liquidity build and local integration test. GitHub Actions tests all three components and publishes the web build from `main`.
 
-The Slipstream package has a separate build and deployment workflow using its pinned upstream Solidity 0.7.6 source. See the [Slipstream runbook](slipstream/README.md).
+[![CI](https://github.com/0xAell/PuppySwap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xAell/PuppySwap/actions/workflows/ci.yml) [![Website](https://github.com/0xAell/PuppySwap/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/0xAell/PuppySwap/actions/workflows/pages.yml)
 
-## License and security
+## Project resources
 
-PuppySwap contract integration is licensed under [GPL-3.0-or-later](LICENSE). The original web app is licensed under [MIT](app/LICENSE). See the [license inventory](docs/licenses.md) and [third-party notices](NOTICE.md) for the pinned upstream grant and file-level terms. Report vulnerabilities through the [security policy](SECURITY.md).
+- [Security reporting](SECURITY.md)
+- [Brand assets and screenshots](docs/brand/README.md)
+- [Repository guide](AGENTS.md) and [plain-text documentation index](llms.txt)
+
+## Licensing
+
+PuppySwap’s contract integration uses [GPL-3.0-or-later](LICENSE), and the web app uses [MIT](app/LICENSE). The legacy contracts descend from Velodrome v2 through Aerodrome. See the [license inventory](docs/licenses.md) and [third-party notices](NOTICE.md) for the exact upstream revisions and file-level terms.
