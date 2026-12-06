@@ -31,18 +31,18 @@
           <span>PuppySwap</span>
         </a>
         <nav class="main-nav" aria-label="Exchange">
-          <a href="#swap" aria-current="page">Swap</a><a href="#pools">Pools</a><a href="#vote">Vote</a><a href="#faucet">Faucet</a>
+          <a href="#swap" aria-current="page">Swap</a><a href="#pools">Pools</a><a href="#vote">Vote</a><a href="?series=puppy#treasury" id="treasury-nav">Treasury</a><a href="#faucet">Faucet</a>
         </nav>
         <div class="account">
           <span class="network"><span class="dot"></span>DogeOS testnet</span>
           <button class="connect" id="connect" type="button" disabled>Connect wallet</button>
         </div>
       </header>
-      <div class="connection-strip"><span id="network-state" role="status">Checking the testnet deployment…</span><span class="network-tools"><a id="launch-link" href="https://dogeos-testnet.l2scan.co/address/0xe05058997a17ff978d48e08acd4847845e80a9e0" target="_blank" rel="noopener noreferrer" hidden>Deployment wallet ↗</a><button type="button" id="refresh-network">Refresh</button></span></div>
+      <div class="connection-strip"><span id="network-state" role="status">Checking the testnet deployment…</span><span class="network-tools"><a id="series-switch" href="?series=puppy#treasury">PUPPY treasury series</a><a id="launch-link" href="https://dogeos-testnet.l2scan.co/address/0xe05058997a17ff978d48e08acd4847845e80a9e0" target="_blank" rel="noopener noreferrer" hidden>Deployment wallet ↗</a><button type="button" id="refresh-network">Refresh</button></span></div>
       <main id="workspace" tabindex="-1">
         <section class="hero" data-page="swap" aria-labelledby="hero-title">
           <h1 id="hero-title">Much swap.<br><span>Very DogeOS.</span></h1>
-          <p>Trade DOGE and PUP, or try the stablecoin pool on Chikyū.</p>
+          <p><span id="series-intro">Trade DOGE and PUP, or try the stablecoin pool on Chikyū.</span></p>
           <a class="faucet-link" href="https://faucet.testnet.dogeos.com/" target="_blank" rel="noopener noreferrer">Get test DOGE <span aria-hidden="true">↗</span></a>
           <picture class="hero-art">
             <source media="(max-width: 525px)" srcset="/brand/doge-hero-mobile.webp" width="760" height="298">
@@ -118,19 +118,19 @@
           </section>
         </section>
         <section class="desk" data-page="vote" aria-labelledby="vote-heading" hidden>
-          <header class="page-heading"><div><h1 id="vote-heading">Vote with vePUP</h1><p>Lock PUP for voting power. Choose which pool receives weekly emissions.</p></div></header>
+          <header class="page-heading"><div><h1 id="vote-heading">Vote with <span data-ve-symbol>vePUP</span></h1><p>Lock <span data-pup-symbol>PUP</span> for voting power. Choose which pool receives weekly emissions.</p></div></header>
           <div class="panel-grid">
             <section class="panel"><h2>Create a lock</h2>
               <form id="lock-form" class="desk-form">
-                <label>PUP to lock<input id="lock-amount" inputmode="decimal" placeholder="0.00" disabled></label>
+                <label><span><span data-pup-symbol>PUP</span> to lock</span><input id="lock-amount" inputmode="decimal" placeholder="0.00" disabled></label>
                 <label>Lock duration<select id="lock-duration" disabled><option value="4">4 weeks</option><option value="13">13 weeks</option><option value="26">26 weeks</option><option value="52">52 weeks</option><option value="208">208 weeks</option></select></label>
                 <p class="detail-line">The contract rounds unlock dates down to the start of a weekly epoch.</p>
-                <button id="lock-submit" type="submit" class="action" disabled>Lock PUP</button>
+                <button id="lock-submit" type="submit" class="action" disabled>Lock <span data-pup-symbol>PUP</span></button>
               </form>
             </section>
             <section class="panel"><h2>Manage a lock</h2>
               <form id="vote-form" class="desk-form">
-                <label>vePUP token ID<input id="lock-id" list="lock-ids" inputmode="numeric" placeholder="Choose or enter an ID" disabled></label><datalist id="lock-ids"></datalist>
+                <label><span><span data-ve-symbol>vePUP</span> token ID</span><input id="lock-id" list="lock-ids" inputmode="numeric" placeholder="Choose or enter an ID" disabled></label><datalist id="lock-ids"></datalist>
                 <p id="lock-summary" class="detail-line" aria-live="polite"></p>
                 <label>Action<select id="vote-action" disabled>
                   <option value="vote">Vote 100% for a pool</option><option value="reset">Clear votes</option><option value="fees">Claim voter fees</option><option value="bribes">Claim voting incentives</option><option value="rebase">Claim lock rebase</option><option value="unlock">Withdraw expired lock</option>
@@ -140,14 +140,42 @@
               </form>
             </section>
           </div>
-          <section class="panel epoch-panel"><div><h2>Weekly gauge emissions</h2><p>Anyone can advance the weekly minter and distribute available PUP to the listed gauges using test DOGE for gas.</p></div>
+          <section class="panel epoch-panel"><div><h2>Weekly gauge emissions</h2><p>Anyone can distribute the weekly <span data-pup-symbol>PUP</span> budget to eligible gauges using test DOGE for gas.</p></div>
             <button type="button" id="distribute" class="action" disabled>Distribute epoch emissions</button>
           </section>
         </section>
+        <section class="desk" data-page="treasury" aria-labelledby="treasury-title" hidden>
+          <header class="page-heading"><div><h1 id="treasury-title">PUPPY treasury</h1><p>Test DOGE held in reserve and in protocol-owned liquidity on Chikyū.</p></div><a id="treasury-explorer" hidden target="_blank" rel="noopener noreferrer">Treasury contract ↗</a></header>
+          <p id="treasury-state" class="detail-line" role="status">Treasury balances open after the testnet release is verified.</p>
+          <div id="treasury-live" hidden>
+            <div class="panel-grid">
+              <article class="pool-card"><h2>DOGE backing</h2><dl id="treasury-backing"></dl></article>
+              <article class="pool-card stable"><h2>Fee settlement</h2><dl id="treasury-income"></dl></article>
+            </div>
+            <section class="panel"><h2>Manage treasury liquidity</h2>
+              <p id="treasury-reference" class="detail-line"></p>
+              <div class="card-actions" id="treasury-actions">
+                <button id="treasury-settle" type="button" disabled>Settle DOGE</button>
+                <button id="treasury-claim" type="button" disabled>Collect LP fees</button>
+                <button id="treasury-convert" type="button" disabled>Convert PUPPY fees</button>
+                <button id="treasury-add" type="button" disabled>Add matched liquidity</button>
+              </div>
+            </section>
+          </div>
+        </section>
         <section class="desk" data-page="faucet" aria-labelledby="faucet-heading" hidden>
-          <header class="page-heading"><div><h1 id="faucet-heading">Test token faucet</h1><p>Use test DOGE for gas. Each wallet can claim each test stablecoin once.</p></div></header>
+          <header class="page-heading"><div><h1 id="faucet-heading">Test token faucet</h1><p>Use test DOGE for gas. Available claims use the connected wallet.</p></div></header>
+          <details class="panel" id="allocation-panel" hidden>
+            <summary>Claim a published PUPPY allocation</summary>
+            <p id="allocation-epoch" class="detail-line"></p>
+            <form id="allocation-form">
+              <label>Allocated PUPPY<input id="allocation-amount" inputmode="decimal" autocomplete="off" required></label>
+              <label>Merkle proof from the published allocation list<input id="allocation-proof" placeholder='["0x…"]' autocomplete="off" required></label>
+              <button type="submit" class="action" id="allocation-claim" disabled>Claim allocation</button>
+            </form>
+          </details>
           <div class="pool-grid" id="faucet-list"><p>Token claims open when the test contracts are verified.</p></div>
-          <div class="panel"><h2>Native DOGE</h2><p>The DogeOS faucet funds your wallet on Chikyū. You can swap native DOGE for PUP in the volatile pool.</p>
+          <div class="panel"><h2>Native DOGE</h2><p>The DogeOS faucet funds your wallet on Chikyū. You can swap native DOGE for <span data-pup-symbol>PUP</span> in the volatile pool.</p>
             <a class="faucet-link" href="https://faucet.testnet.dogeos.com/" target="_blank" rel="noopener noreferrer">Open DogeOS faucet ↗</a>
           </div>
         </section>

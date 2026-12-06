@@ -1,3 +1,5 @@
+import { budgetAbi } from './treasury.js'
+import { createTreasuryDesk } from './treasury-desk.js'
 import { erc20Abi } from 'viem'
 import { amountUnits, explorer, floorAfterSlippage, slippageBps } from './order.js'
 import {
@@ -28,8 +30,7 @@ const voteLabels = {
   reset: 'Clear votes',
   fees: 'Claim voter fees',
   bribes: 'Claim voting incentives',
-  rebase: 'Claim rebase',
-  unlock: 'Withdraw locked PUP'
+  rebase: 'Claim rebase'
 }
 
 function node(tag, text, className) {
@@ -47,11 +48,15 @@ function button(label, action) {
 }
 
 export function createDesk({ client, state, run, selectMarket, notify }) {
+  const treasury = createTreasuryDesk(client, state, run)
+  const symbol = () => state().deployment?.treasury ? 'PUPPY' : 'PUP'
+  const voteLabel = action => action === 'unlock' ? 'Withdraw locked ' + symbol() : voteLabels[action]
   let page = ''
   let revision = 0
   let quoteId = 0
   let lockRead = 0
   let removal
+  let allocationAvailable = false
   let installed
   let lockTimer
   let quoteTimer
@@ -76,6 +81,8 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
   function controls() {
     const { deployment, busy } = state()
     const active = Boolean(deployment?.protocol)
+    treasury.controls()
+    $('allocation-claim').disabled = !active || busy || !allocationAvailable
     for (const id of allFields) $(id).disabled = !active || busy
     const action = $('position-action').value
     $('position-submit').disabled =
@@ -90,7 +97,7 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
     $('withdraw-native-field').hidden =
       action !== 'remove' || !selected('position-pool')?.tokens.includes(deployment?.protocol?.wrappedDoge)
     $('vote-pool-field').hidden = !['vote', 'fees', 'bribes'].includes($('vote-action').value)
-    $('vote-submit').textContent = voteLabels[$('vote-action').value]
+    $('vote-submit').textContent = voteLabel($('vote-action').value)
   }
 
   function install() {
@@ -104,7 +111,7 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
 
   function go() {
     const hash = location.hash.slice(1)
-    const next = ['pools', 'vote', 'faucet'].includes(hash) ? hash : 'swap'
+    const next = ['pools', 'vote', 'faucet', 'treasury'].includes(hash) ? hash : 'swap'
     for (const section of document.querySelectorAll('[data-page]')) section.hidden = section.dataset.page !== next
     for (const link of document.querySelectorAll('.main-nav a')) {
       if (link.hash === '#' + next) link.setAttribute('aria-current', 'page')
@@ -161,7 +168,7 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
     pool.tokens.forEach((a, i) => row(token(a).symbol + ' reserve', readable(reserves[i], token(a).decimals)))
     row(
       'Pool emissions',
-      alive && finish > block.timestamp ? readable(rate * 86400n, 18) + ' PUP/day' : '0 PUP/day'
+      alive && finish > block.timestamp ? readable(rate * 86400n, 18) + ' ' + symbol() + '/day' : '0 ' + symbol() + '/day'
     )
     row('LP staked in gauge', readable(totalStaked, 18))
     row(
@@ -171,7 +178,7 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
     if (account) {
       row('LP in wallet', readable(position[0], 18))
       row('LP staked', readable(position[1], 18))
-      row('Earned PUP', readable(position[2], 18))
+      row('Earned ' + symbol(), readable(position[2], 18))
     }
     const links = node('div', undefined, 'card-actions')
     const poolLink = node('a', 'Contract ↗')
@@ -237,8 +244,37 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
           $('market-block').hidden = false
           await refreshWithdrawal()
         }
+      } else if (page === 'treasury' && deployment.treasury) {
+        const data = await treasury.snapshot(deployment,block)
+        if (id === revision) treasury.display(deployment,block,data)
       } else if (page === 'faucet') {
         const cards = await Promise.all(deployment.demoTokens.map((a) => faucetCard(a, account, block.number)))
+        if (deployment.treasury) {
+          const addr = deployment.treasury.budget
+          const card = node('article', undefined, 'pool-card')
+          const epoch = block.timestamp - block.timestamp % WEEK
+          const [start,used,root,claimed,allocated] = await Promise.all([
+            read(addr,budgetAbi,'start',[],block.number),read(addr,budgetAbi,'faucetClaimedInWeek',[epoch],block.number),
+            read(addr,budgetAbi,'distributionRoot',[epoch],block.number),
+            account && read(addr,budgetAbi,'hasClaimed',[account],block.number),
+            account && read(addr,budgetAbi,'hasClaimedAllocation',[epoch,account],block.number)
+          ])
+          const open = epoch < start + 100n * WEEK
+          const available = open && used < 5n * 10n**18n
+          if (id === revision) {
+            const published = open && !/^0x0+$/.test(root)
+            allocationAvailable = published && !allocated
+            $('allocation-panel').hidden = !published
+            $('allocation-epoch').textContent = 'Epoch ' + epoch + ' · allocation root ' + root
+          }
+          const claim = button(claimed ? 'Already claimed' : !available ? 'Faucet closed this epoch' : 'Claim test PUPPY', () => run('Claim test PUPPY',
+            tx => tx.write(addr,budgetAbi,'claim',[])))
+          claim.dataset.claimed = String(Boolean(claimed) || !available)
+          const actions = node('div',undefined,'card-actions')
+          actions.append(claim)
+          card.append(node('h2','PUPPY'),node('p','0.1 PUPPY per wallet · 5 PUPPY weekly faucet budget','detail-line'),actions)
+          cards.push(card)
+        }
         if (id === revision) $('faucet-list').replaceChildren(...cards)
       } else if (page === 'vote') {
         const escrow = deployment.protocol.votingEscrow
@@ -256,6 +292,7 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
         }
       }
     } catch (error) {
+      if (id === revision && page === 'treasury') treasury.invalidate()
       if (id === revision) notify('Could not refresh this view. ' + (error.shortMessage || error.message), true)
     } finally {
       if (id === revision) controls()
@@ -325,9 +362,9 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
       if (id !== lockRead) return
       $('lock-summary').textContent =
         readable(data[0], 18) +
-        ' PUP locked · ' +
+        ' ' + symbol() + ' locked · ' +
         readable(power, 18) +
-        ' vePUP · ' +
+        ' ve' + symbol() + ' · ' +
         (data[2]
           ? 'Permanent lock'
           : data[1]
@@ -391,22 +428,22 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
   )
   $('lock-form').addEventListener('submit', (e) => {
     e.preventDefault()
-    run('Create vePUP lock', async (tx) => {
+    run('Create ve' + symbol() + ' lock', async (tx) => {
       const p = state().deployment.protocol
       const amount = amountUnits($('lock-amount').value, token(p.pup).decimals)
       const duration = BigInt($('lock-duration').value) * WEEK
-      await tx.approve(p.pup, p.votingEscrow, amount, 'PUP')
+      await tx.approve(p.pup, p.votingEscrow, amount, symbol())
       await tx.write(p.votingEscrow, escrowAbi, 'createLock', [amount, duration])
     })
   })
   $('vote-form').addEventListener('submit', (e) => {
     e.preventDefault()
     const action = $('vote-action').value
-    run(voteLabels[action], async (tx) => {
+    run(voteLabel(action), async (tx) => {
       const p = state().deployment.protocol,
         pool = selected('vote-pool')
       const value = $('lock-id').value.trim()
-      if (!/^[1-9][0-9]*$/.test(value)) throw Error('Enter a positive vePUP token ID.')
+      if (!/^[1-9][0-9]*$/.test(value)) throw Error('Enter a positive voting lock ID.')
       const id = BigInt(value)
       if ((await read(p.votingEscrow, escrowAbi, 'ownerOf', [id])) !== tx.owner)
         throw Error('Select a lock owned by your connected account.')
@@ -446,6 +483,16 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
     ++lockRead
     clearTimeout(lockTimer)
     lockTimer = setTimeout(refreshLock, 200)
+  })
+  $('allocation-form').addEventListener('submit', event => {
+    event.preventDefault()
+    run('Claim PUPPY allocation', async tx => {
+      const amount = amountUnits($('allocation-amount').value, 18)
+      const proof = JSON.parse($('allocation-proof').value)
+      if (!Array.isArray(proof) || proof.length > 256 || proof.some(item => typeof item !== 'string' || !/^0x[0-9a-f]{64}$/i.test(item)))
+        throw Error('Enter the published JSON array of proof hashes.')
+      await tx.write(state().deployment.treasury.budget,budgetAbi,'claimAllocation',[amount,proof],undefined,'Claim allocation')
+    })
   })
   window.addEventListener('hashchange', go)
   return {

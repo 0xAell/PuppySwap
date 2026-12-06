@@ -40,6 +40,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: node ../script/check-release.mjs
+      - run: node ../script/treasury-release.mjs --check-published
       - run: npm run build
 
   wallet:

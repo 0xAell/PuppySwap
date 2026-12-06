@@ -7,6 +7,7 @@ on:
       - 'app/**'
       - 'deployments/**'
       - 'script/check-release.mjs'
+      - 'script/treasury-release.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -37,6 +38,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: node ../script/check-release.mjs
+      - run: node ../script/treasury-release.mjs --check-published
       - run: npm run build
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:

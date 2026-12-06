@@ -1,6 +1,6 @@
 # <img src="app/public/brand/doge-mark.webp" width="44" height="44" alt=""> PuppySwap
 
-**[Open PuppySwap on DogeOS testnet](https://0xaell.github.io/PuppySwap/)** · [Architecture](docs/architecture.md) · [Deployment runbook](docs/deployment.md)
+**[Open PuppySwap on DogeOS testnet](https://0xaell.github.io/PuppySwap/)** · [PUPPY treasury](https://0xaell.github.io/PuppySwap/?series=puppy#treasury) · [Architecture](docs/architecture.md) · [Deployment runbook](docs/deployment.md)
 
 **Much swap. Very DogeOS.**
 
@@ -14,10 +14,11 @@ Connect an EVM wallet on DogeOS Chikyū (chain ID `6281971`). The network strip 
 
 | Open | What you can do on a verified deployment |
 | --- | --- |
-| [Swap](https://0xaell.github.io/PuppySwap/#swap) | Trade native DOGE or WDOGE for PUP, or exchange test stablecoins. Review the quoted output and slippage limit before signing. |
+| [Swap](https://0xaell.github.io/PuppySwap/#swap) | Trade PUPPY against test DOGE, or select the legacy PUP and demo stablecoin markets. Review the quoted output and slippage limit before signing. |
 | [Pools](https://0xaell.github.io/PuppySwap/#pools) | Match the pool’s reserve ratio, add or remove liquidity, stake or unstake LP tokens, and collect trading fees or gauge emissions. |
-| [Vote](https://0xaell.github.io/PuppySwap/#vote) | Lock PUP, allocate voting power to a gauge, distribute weekly emissions, claim rewards and withdraw expired locks. |
-| [Faucet](https://0xaell.github.io/PuppySwap/#faucet) | Get test DOGE for gas and claim 2,000 tPUSD and 2,000 tPCASH per wallet from the demo contracts. |
+| [Vote](https://0xaell.github.io/PuppySwap/#vote) | Lock the selected market’s token, allocate voting power to a gauge, distribute weekly emissions, claim rewards and withdraw expired locks. |
+| [Faucet](https://0xaell.github.io/PuppySwap/#faucet) | Claim 0.1 PUPPY or the original demo tokens in their respective markets. Get test DOGE for gas from the network faucet. |
+| [Treasury](https://0xaell.github.io/PuppySwap/?series=puppy#treasury) | Inspect DOGE reserves, pending liquidity, protocol-owned LP shares and DOGE per million PUPPY. Settle receipts and compound eligible fees. |
 
 [![The PuppySwap desktop preview with Doge artwork and the swap panel](docs/brand/screenshots/desktop.png)](https://0xaell.github.io/PuppySwap/)
 
@@ -58,7 +59,7 @@ Run `forge test` for the legacy contracts and `npm --prefix app test` for the we
 
 ## Project resources
 
-- [Proposed PUPPY testnet tokenomics](docs/puppy-treasury.md) covers the DOGE reserve, protocol-owned liquidity and a worked fee example.
+- [PUPPY tokenomics](docs/puppy-treasury.md) covers the fixed supply, DOGE reserve and fee split. The [treasury release guide](docs/treasury-release.md) covers activation, wallet signing, price attestation and daily operation.
 - [Security reporting](SECURITY.md)
 - [Brand assets and screenshots](docs/brand/README.md)
 - [Repository guide](AGENTS.md) and [plain-text documentation index](llms.txt)

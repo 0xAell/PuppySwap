@@ -7,6 +7,7 @@
 | [Pinned Aerodrome source](https://github.com/aerodrome-finance/contracts/tree/a5fae2e87e490d6b10f133e28cc11bcc58c5346a) under `vendor/aerodrome` | GPL-2.0-or-later change grant for the files originally under BUSL-1.1, subject to the exact upstream license. Files with separate grants retain their terms. |
 | [Pinned Slipstream source](https://github.com/aerodrome-finance/slipstream/tree/5b529b4d418a6d2e394391a153dfbd0c98de937d) | GPL-2.0-or-later change grant for files originally under BUSL-1.1. Preserve separate inherited license notices. |
 | [PuppyTickLens](../slipstream/contracts/PuppyTickLens.sol) | GPL-2.0-or-later. Adapted from the single bitmap-reading method in the verified Algebra TickLens used by KittenSwap. The port uses Slipstream tick spacing and has no dependency on the Algebra tick tree. [Verified file and separate SPDX headers](https://hyperevmscan.io/address/0x652071af348a44d38be519fa17ee9183a6e38f99#code) |
+| [PuppyFeePool](../treasury/contracts/PuppyFeePool.sol) | GPL-2.0-or-later. Adapts the pinned Aerodrome pool and adds a fixed protocol share before the legacy LP fee index is updated. |
 | Nested Solidity and npm dependencies | Each dependency’s license and notices |
 
 ## Upstream revision

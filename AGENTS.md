@@ -7,6 +7,7 @@ PuppySwap builds a DEX for DogeOS Chikyū testnet (EVM chain ID `6281971`). Star
 | Task | Source of truth |
 | --- | --- |
 | Legacy stable and volatile AMM, voting escrow, gauges, and emissions | [PuppyDeployment.sol](src/PuppyDeployment.sol) and the pinned Aerodrome submodule at `vendor/aerodrome` |
+| Fixed-supply PUPPY series, fees, DOGE reserve and POL | [Contracts](treasury/contracts/) and [operating guide](docs/treasury-release.md) |
 | Concentrated liquidity and position NFTs | [Slipstream runbook](slipstream/README.md) |
 | Wallet actions, markets, faucets, voting and manifest validation | [App guide](app/README.md), `app/src/desk.js`, `app/src/session.js`, and `app/src/protocol.js` |
 | Testnet deployment and receipt verification | [Deployment runbook](docs/deployment.md) |

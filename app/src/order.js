@@ -1,4 +1,5 @@
 import { getAddress, isAddress, parseUnits, zeroAddress } from 'viem'
+import { treasuryFields } from './treasury.js'
 
 export const chainId = 6281971
 export const rpcUrl = 'https://rpc.testnet.dogeos.com/'
@@ -27,7 +28,10 @@ export function validateDeployment(deployment) {
     throw new Error('Deployment needs at least two distinct tokens.')
   }
   const basic = { router: address(deployment.router), factory: address(deployment.factory), tokens }
-  if (deployment.protocol === undefined) return basic
+  if (deployment.protocol === undefined) {
+    if (deployment.treasury) throw Error('Treasury deployment needs protocol wiring.')
+    return basic
+  }
   const required = ['pup', 'wrappedDoge', 'voter', 'votingEscrow', 'rewardsDistributor']
   const protocol = Object.fromEntries(required.map(key => [key, address(deployment.protocol[key])]))
   const known = new Set(tokens.map(token => token.address))
@@ -46,7 +50,32 @@ export function validateDeployment(deployment) {
       || new Set(pools.map(pool => pool.gauge)).size !== pools.length
       || new Set(demoTokens).size !== demoTokens.length || !demoTokens.every(token => known.has(token)
         && token !== protocol.pup && token !== protocol.wrappedDoge)) throw new Error('Invalid market or faucet addresses.')
-  return { ...basic, protocol, pools, demoTokens }
+  const config = { ...basic, protocol, pools, demoTokens }
+  if (deployment.treasury !== undefined) {
+    const treasury = Object.fromEntries(treasuryFields.map(key => [key, address(deployment.treasury?.[key])]))
+    if (pools.length !== 1 || pools[0].stable || ![protocol.pup,protocol.wrappedDoge].every(a => pools[0].tokens.includes(a))
+       || !tokens.some(t => t.address === protocol.pup && t.symbol === 'PUPPY' && t.decimals === 18)
+       || treasury.legacyRouter === basic.router) throw Error('Invalid PUPPY treasury market.')
+    config.treasury = treasury
+  }
+  return config
+}
+
+export async function loadSeriesManifest(request, selection) {
+  const read = async (file) => {
+    const response = await request(file)
+    if (response.status === 404) return undefined
+    if (!response.ok) throw Error('The deployment manifest is unavailable.')
+    // Static preview servers can return their HTML entry point for an absent JSON file.
+    if (response.headers.get('content-type')?.startsWith('text/html')) return undefined
+    return validateDeployment(await response.json())
+  }
+  if (selection !== 'legacy') {
+    const treasury = await read('puppy-treasury.json')
+    if (treasury && !treasury.treasury) throw Error('Missing PUPPY treasury verification data.')
+    if (treasury || selection === 'puppy') return treasury
+  }
+  return read('deployment.json')
 }
 
 export function amountUnits(value, decimals) {

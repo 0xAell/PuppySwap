@@ -60,7 +60,7 @@ async function inBatches(items, check) {
   return results
 }
 
-async function verifyTransactions(client, broadcast, deployer, submittedHashes) {
+export async function verifyTransactions(client, broadcast, deployer, submittedHashes) {
   requireCheck(broadcast.chain !== undefined && Number(broadcast.chain) === chainId, 'Forge broadcast targets a different chain.')
   requireCheck(Array.isArray(broadcast.transactions) && broadcast.transactions.length > 0, 'Forge broadcast has no transactions.')
   requireCheck(!broadcast.pending?.length, 'Forge broadcast still contains pending transactions.')
@@ -323,7 +323,7 @@ async function main() {
   process.stdout.write(`Verified ${transactions.length} transactions and ${Object.keys(contracts).length} contract addresses.\n`)
 }
 
-main().catch(error => {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(error => {
   process.stderr.write(`${error.shortMessage ?? error.message}\n`)
   process.exitCode = 1
 })

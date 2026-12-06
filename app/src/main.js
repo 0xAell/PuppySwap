@@ -2,7 +2,7 @@ import {
   createPublicClient, defineChain, erc20Abi, formatUnits,
   getAddress, http, zeroAddress
 } from 'viem'
-import { amountUnits, chainId, explorer, floorAfterSlippage, rpcUrl, slippageBps, validateDeployment } from './order.js'
+import { amountUnits, chainId, explorer, floorAfterSlippage, rpcUrl, slippageBps, loadSeriesManifest } from './order.js'
 import { factoryAbi, readable, routerAbi, tradeRequest, verifyProtocol } from './protocol.js'
 import { transactionSession } from './session.js'
 import { createDesk } from './desk.js'
@@ -381,21 +381,33 @@ async function start() {
   $('network-state').textContent = 'Verifying contracts on Chikyū…'
   updateAction()
   try {
-    const response = await fetch(new URL('deployment.json', document.baseURI), { cache: 'no-store' })
-    if (response.status === 404) {
+    const selection = new URLSearchParams(location.search).get('series')
+    if (selection === 'puppy') {
+      $('series-switch').href = '?series=legacy#swap'
+      $('series-switch').textContent = 'Legacy PUP markets'
+    }
+    const config = await loadSeriesManifest(
+      file => fetch(new URL(file, document.baseURI), {cache:'no-store'}), selection)
+    if (!config) {
       $('launch-link').hidden = false
-      const message = 'Deployment pending. Trading opens after the onchain receipts are verified.'
+      const message = (selection === 'puppy' ? 'PUPPY treasury deployment pending.' : 'Deployment pending.') +
+        ' Trading opens after the onchain receipts are verified.'
       status(message)
       $('network-state').textContent = message
       return
     }
-    if (!response.ok) throw new Error('The deployment manifest is unavailable.')
-    let data
-    try { data = await response.json() } catch { throw new Error('The deployment manifest is invalid.') }
-    const config = validateDeployment(data)
     if (await client.getChainId() !== chainId) throw new Error('The RPC is on a different network.')
     await verifyProtocol(client,config)
     deployment = config
+    if (config.treasury) {
+      $('series-switch').href = '?series=legacy#swap'
+      $('series-switch').textContent = 'Legacy PUP markets'
+      $('treasury-nav').href = '#treasury'
+      $('series-intro').textContent = 'Trade PUPPY and test DOGE on Chikyū.'
+      document.querySelectorAll('[data-pup-symbol]').forEach(el => { el.textContent = 'PUPPY' })
+      document.querySelectorAll('[data-ve-symbol]').forEach(el => { el.textContent = 'vePUPPY' })
+      $('vote-action').querySelector('[value="rebase"]').remove()
+    }
     $('launch-link').hidden = true
     for (const id of ['token-a', 'token-b']) {
       $(id).replaceChildren(...deployment.tokens.map(token => new Option(token.symbol, token.address)))
@@ -420,6 +432,6 @@ start()
 setInterval(() => {
   if (document.hidden || busy || starting) return
   if (!deployment) { start(); return }
-  if (['#pools','#vote','#faucet'].includes(location.hash)) desk.refresh()
+  if (['#pools','#vote','#faucet','#treasury'].includes(location.hash)) desk.refresh()
   else if ($('amount-a').value.trim()) refresh()
 }, 45_000)
