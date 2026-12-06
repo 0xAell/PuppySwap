@@ -110,6 +110,7 @@ export function createTreasuryDesk(client, state, run) {
 
   function display(config, block, data) {
     latest = data
+    $('treasury-policy').hidden = true
     $('treasury-live').hidden = false
     $('treasury-explorer').hidden = false
     $('treasury-explorer').href = explorer + '/address/' + config.treasury.address

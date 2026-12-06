@@ -324,7 +324,7 @@ footer {
 .activity { position: sticky; bottom: 10px; z-index: 2; padding: 8px 14px; margin: 12px 0; border: var(--edge); background: #e4faff; box-shadow: 3px 3px var(--ink); overflow-wrap: anywhere; }
 .activity p { margin: .3rem 0; font-weight: 700; }
 .activity.error { background: #ffe0e8; }
-@media (max-width: 790px) {
+@media (max-width: 1020px) {
   .top { display: grid; grid-template-columns: minmax(0,1fr) auto; }
   .main-nav { grid-row: 2; grid-column: 1/-1; border-top: 1px solid #20171166; padding-top: 4px; }
   .main-nav a { flex: 1; text-align: center; padding: 6px; }
@@ -351,3 +351,16 @@ footer {
 #wallet-dialog h2 { margin: 0 0 .75rem; }
 #wallet-dialog button { width: 100%; background: var(--yellow); border: var(--edge); margin: .25rem 0; padding: .6rem; font-weight: 750; }
 #wallet-dialog button[value="cancel"] { background: var(--paper); }
+#treasury-policy { max-width: 36rem; }
+@media (max-width: 650px) {
+  .network-chain { display: none; }
+}
+@media (max-width: 450px) {
+  .top { column-gap: 6px; }
+  .connection-strip { display: grid; gap: .5rem; }
+  .network-tools { justify-content: start; }
+}
+@media (max-width: 360px) {
+  .account .network { display: none; }
+  .main-nav a { padding-inline: 3px; }
+}
