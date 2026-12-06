@@ -7,9 +7,14 @@ export default defineConfig({
     license: { fileName: 'THIRD_PARTY_LICENSES.md' },
   },
   plugins: [{
-    name: 'puppyswap-license',
+    name: 'puppyswap-public-docs',
     apply: 'build',
     generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'llms.txt',
+        source: readFileSync(new URL('../llms.txt', import.meta.url), 'utf8'),
+      })
       this.emitFile({
         type: 'asset',
         fileName: 'LICENSE.txt',

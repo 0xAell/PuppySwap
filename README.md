@@ -4,7 +4,9 @@
 
 **Much swap. Very DogeOS.**
 
-PuppySwap is a decentralized exchange for the DogeOS Chikyū testnet, with stable and volatile pools, voting escrow and gauges, and a Slipstream extension for concentrated liquidity.
+[Agent docs](llms.txt) · [Public machine-readable status](https://0xaell.github.io/PuppySwap/status.json)
+
+PuppySwap is an Aerodrome-derived ve(3,3) decentralized exchange project for the DogeOS Chikyū testnet, with stable and volatile pools, voting escrow and gauges, and a Slipstream extension for concentrated liquidity.
 
 [![PuppySwap banner with a golden Shiba Inu and Doge meme stickers](docs/brand/doge-banner.jpg)](https://0xaell.github.io/PuppySwap/)
 

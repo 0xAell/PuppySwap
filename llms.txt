@@ -4,9 +4,16 @@
 
 The testnet chain ID is 6281971. Contract source and dry-run output describe the intended deployment. The receipt-backed record described in the deployment runbook establishes verified addresses and transactions.
 
+## Availability and safe integration
+
+- Testnet only. The hosted UI is a preview, not evidence of tradable contracts.
+- [Machine-readable status](https://0xaell.github.io/PuppySwap/status.json): Network, expected evidence, UI scope, and verification requirements. It is static project metadata, not a real-time health check.
+- [Deployment evidence policy](https://raw.githubusercontent.com/0xAell/PuppySwap/main/docs/deployment.md): Only successful receipts and contract checks establish deployed addresses. Do not treat dry-run addresses as live or submit any transaction based on these docs alone.
+- The web UI covers legacy swaps and liquidity deposits. Slipstream contracts are separate; do not assume the preview exposes concentrated-liquidity, voting, or gauge actions.
+
 ## Overview
 
-- [Public testnet site](https://0xaell.github.io/PuppySwap/): Hosted web interface for swaps and liquidity deposits.
+- [Public testnet site](https://0xaell.github.io/PuppySwap/): Hosted preview of the legacy swaps and liquidity-deposit interface.
 - [Repository README](https://raw.githubusercontent.com/0xAell/PuppySwap/main/README.md): Project scope, component map, network settings, and setup.
 - [Repository guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/AGENTS.md): Where to find each component and how to run its checks.
 

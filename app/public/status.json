@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "project": "PuppySwap",
+  "site": "https://0xaell.github.io/PuppySwap/",
+  "repository": "https://github.com/0xAell/PuppySwap",
+  "agentDocumentation": "https://0xaell.github.io/PuppySwap/llms.txt",
+  "network": {
+    "name": "DogeOS Chikyū Testnet",
+    "chainId": 6281971,
+    "testnet": true,
+    "gasCurrency": "DOGE",
+    "rpcUrl": "https://rpc.testnet.dogeos.com/",
+    "explorerUrl": "https://blockscout.testnet.dogeos.com/"
+  },
+  "interface": {
+    "type": "preview",
+    "scope": ["legacy swap", "legacy liquidity deposit"],
+    "notExposed": ["Slipstream liquidity", "voting", "gauge management"]
+  },
+  "trading": {
+    "status": "requires_chain_verification",
+    "manifestUrl": "https://0xaell.github.io/PuppySwap/deployment.json",
+    "verificationGuide": "https://github.com/0xAell/PuppySwap/blob/main/docs/deployment.md",
+    "rule": "If the receipt-backed manifest is missing, invalid, or does not match the chain, treat trading as unavailable. Never use dry-run addresses as a substitute."
+  },
+  "note": "Static project metadata, not a real-time health endpoint or authorization to submit transactions."
+}
