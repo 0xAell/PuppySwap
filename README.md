@@ -1,21 +1,23 @@
-# <img src="app/public/brand/puppyswap-mark.webp" width="44" height="44" alt=""> PuppySwap
+# <img src="app/public/brand/doge-mark.webp" width="44" height="44" alt=""> PuppySwap
 
 **[Open the public testnet preview](https://0xaell.github.io/PuppySwap/)** · [Architecture](docs/architecture.md) · [Deployment runbook](docs/deployment.md)
 
-PuppySwap is a decentralized exchange for DogeOS Chikyū. It brings together a swap and liquidity interface, stable and volatile pools, voting escrow and gauges, and a Slipstream extension for concentrated liquidity.
+**Much swap. Very DogeOS.**
 
-![PuppySwap banner with a cream puppy framed by swap arrows](docs/brand/banner.jpg)
+PuppySwap is a decentralized exchange for the DogeOS Chikyū testnet, with stable and volatile pools, voting escrow and gauges, and a Slipstream extension for concentrated liquidity.
 
-## Product preview
+[![PuppySwap banner with a golden Shiba Inu and Doge meme stickers](docs/brand/doge-banner.jpg)](https://0xaell.github.io/PuppySwap/)
 
-The public site shows the web interface on DogeOS Chikyū Testnet (chain ID `6281971`). Swaps and deposits become available after the app validates a receipt-backed deployment manifest against the testnet RPC. The preview below shows the current interface while trading is disabled.
+## Live preview
 
-[![Desktop screenshot of the PuppySwap testnet preview, showing the swap form and pool panel](docs/brand/screenshots/desktop.png)](https://0xaell.github.io/PuppySwap/)
+Explore the swap and liquidity interface on DogeOS Chikyū Testnet (chain ID `6281971`). Trading remains disabled in the preview until the app validates a receipt-backed deployment manifest against the testnet RPC.
+
+[![The PuppySwap desktop preview with Doge artwork and the swap panel](docs/brand/screenshots/desktop.png)](https://0xaell.github.io/PuppySwap/)
 
 <details>
 <summary>Mobile preview</summary>
 
-<img src="docs/brand/screenshots/mobile.png" width="320" alt="Mobile screenshot of the PuppySwap testnet preview, with network, wallet, swap and pool controls">
+<img src="docs/brand/screenshots/mobile.png" width="320" alt="PuppySwap’s mobile preview with Doge artwork, network status, and the swap panel">
 
 </details>
 
