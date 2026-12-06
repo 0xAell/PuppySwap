@@ -8,6 +8,15 @@ PuppySwap targets DogeOS Chikyū Testnet (chain ID `6281971`). The deployment us
 | Explorer | [DogeOS L2Scan](https://dogeos-testnet.l2scan.co/) |
 | Faucet | [DogeOS test DOGE](https://faucet.testnet.dogeos.com/) |
 
+## Public launch receipts
+
+These are the first two confirmed transactions in the Chikyū deployment. The full release record and web manifest are generated after the completed sequence passes verification.
+
+| Linked library | Block | Deployed address | Transaction |
+| --- | --- | --- | --- |
+| BalanceLogicLibrary | 10,085,945 | `0xc250c1539dc6f7577288258c85d5355b86ef79fe` | [Receipt](https://dogeos-testnet.l2scan.co/tx/0x3749c6bd03c0237534b248e4ae0a0d8cdac5544a06da6362f13ee13d69b77ae0) |
+| DelegationLogicLibrary | 10,086,794 | `0xa72469640d1a5400d7e7a7cca44eef9cd184d532` | [Receipt](https://dogeos-testnet.l2scan.co/tx/0xb7782aad1edf66f51e30c7c8044ba8f3e497ec777ca9854d308573a01db21425) |
+
 ## Simulate
 
 Install Foundry, fetch recursive submodules, and use a funded testnet deployer. The admin defaults to the deployer. If they differ, the admin needs to accept the Minter team role and ProtocolGovernor veto role after deployment. Other administrative roles and the demo LP tokens go to the configured admin during setup.

@@ -155,7 +155,7 @@ async function refresh() {
     if (mode === 'swap') {
       $('amount-b').value = exact(quote.out, to.decimals)
       $('limit-label').textContent = 'Minimum received'
-      $('limit').textContent = readable(quote.minimum, to.decimals) + ' ' + to.symbol
+      $('limit').textContent = readable(quote.minimum, to.decimals) + ' ' + (nativeOut ? 'DOGE' : to.symbol)
     } else {
       $('limit-label').textContent = 'Estimated LP tokens'
       $('limit').textContent = readable(quote.shares, 18)
@@ -166,8 +166,8 @@ async function refresh() {
       return
     }
     pendingOrder = { ...pair, ...quote, nativeIn, nativeOut, kind: mode }
-    status(mode === 'liquidity' ? 'Estimated deposit: ' + readable(quote.useA, from.decimals) + ' ' + from.symbol
-      + ' and ' + readable(quote.useB, to.decimals) + ' ' + to.symbol + '.' : '')
+    status(mode === 'liquidity' ? 'Estimated deposit of ' + readable(quote.useA, from.decimals) + ' ' + (nativeIn ? 'DOGE' : from.symbol)
+      + ' and ' + readable(quote.useB, to.decimals) + ' ' + (nativeOut ? 'DOGE' : to.symbol) + '.' : '')
     updateAction()
   } catch (error) {
     if (id === refreshId) status(summaryError(error), true)
@@ -333,6 +333,10 @@ $('match-reserves').addEventListener('click', () => {
     $('amount-b').value = exact(second,pair.to.decimals)
     scheduleRefresh()
   } catch (error) { status(summaryError(error),true) }
+})
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault()
+  $('workspace').focus()
 })
 $('trade-form').addEventListener('submit', submit)
 $('connect').addEventListener('click', () => connect(true))
