@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f1e8">
+    <meta name="theme-color" content="#ffdc44">
     <meta name="description" content="Swap test tokens and supply liquidity on the DogeOS Chikyū testnet.">
     <link rel="canonical" href="https://0xaell.github.io/PuppySwap/">
     <meta property="og:type" content="website">
@@ -11,19 +11,19 @@
     <meta property="og:title" content="PuppySwap · DogeOS Chikyū Testnet">
     <meta property="og:description" content="Swap test tokens and supply liquidity on the DogeOS Chikyū testnet.">
     <meta property="og:url" content="https://0xaell.github.io/PuppySwap/">
-    <meta property="og:image" content="https://0xaell.github.io/PuppySwap/brand/social-preview.jpg">
+    <meta property="og:image" content="https://0xaell.github.io/PuppySwap/brand/doge-share.jpg">
     <meta property="og:image:width" content="1280">
     <meta property="og:image:height" content="640">
-    <meta property="og:image:alt" content="PuppySwap wordmark and an illustrated puppy framed by swap arrows.">
+    <meta property="og:image:alt" content="PuppySwap wordmark and a side-eye Shiba Inu in a Doge meme collage.">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" type="image/png" href="/brand/favicon.png">
+    <link rel="icon" type="image/png" href="/brand/doge-favicon.png">
     <title>PuppySwap · DogeOS Chikyū Testnet</title>
   </head>
   <body>
     <div class="site">
       <header class="top">
         <a class="brand" href="./" aria-label="PuppySwap home">
-          <img class="brand-mark" src="/brand/puppyswap-mark.webp" alt="" width="44" height="44">
+          <img class="brand-mark" src="/brand/doge-mark.webp" alt="" width="44" height="44">
           <span>PuppySwap</span>
         </a>
         <div class="account">
@@ -32,25 +32,26 @@
         </div>
       </header>
       <main>
-        <section class="hero">
-          <h1>Trade on <br>DogeOS<span>.</span></h1>
-          <p>Swap test tokens and supply liquidity on Chikyū.</p>
-          <a class="plain-link" href="https://faucet.testnet.dogeos.com/" target="_blank" rel="noopener noreferrer">Get test DOGE <span aria-hidden="true">↗</span></a>
+        <section class="hero" aria-labelledby="hero-title">
+          <h1 id="hero-title">Much swap.<br><span>Very DogeOS.</span></h1>
+          <p>Swap test tokens and add liquidity on Chikyū.</p>
+          <a class="faucet-link" href="https://faucet.testnet.dogeos.com/" target="_blank" rel="noopener noreferrer">Get test DOGE <span aria-hidden="true">↗</span></a>
           <picture class="hero-art">
-            <source media="(max-width: 525px)" srcset="/brand/hero-small.webp">
-            <img src="/brand/hero.webp" alt="" width="1200" height="800" decoding="async">
+            <source media="(max-width: 525px)" srcset="/brand/doge-hero-mobile.webp" width="760" height="298">
+            <img src="/brand/doge-hero.webp" alt="A golden Shiba Inu with a sideways grin, surrounded by bright Doge meme stickers." width="1200" height="800" decoding="async">
           </picture>
         </section>
-        <section class="exchange" aria-label="Trade panel">
+        <section class="exchange" aria-labelledby="exchange-title">
+          <h2 id="exchange-title">Trade</h2>
           <div class="switcher" role="group" aria-label="Order type">
-            <button id="swap-mode" class="tab" type="button" aria-pressed="true">Swap</button>
-            <button id="liquidity-mode" class="tab" type="button" aria-pressed="false">Add liquidity</button>
+            <button id="swap-mode" class="tab" type="button" aria-pressed="true" disabled>Swap</button>
+            <button id="liquidity-mode" class="tab" type="button" aria-pressed="false" disabled>Add liquidity</button>
           </div>
           <form id="trade-form">
             <div class="amount-field" id="from-box">
               <div class="field-top"><label for="amount-a" id="label-a">You pay</label><span id="balance-a"></span></div>
               <div class="field-body">
-                <input id="amount-a" autocomplete="off" inputmode="decimal" placeholder="0.00">
+                <input id="amount-a" autocomplete="off" inputmode="decimal" placeholder="0.00" disabled>
                 <label class="token"><span class="coin one" aria-hidden="true"></span><select id="token-a" aria-label="First token" disabled></select></label>
               </div>
             </div>
@@ -58,7 +59,7 @@
             <div class="amount-field receive">
               <div class="field-top"><label for="amount-b" id="label-b">You receive</label><span id="balance-b"></span></div>
               <div class="field-body">
-                <input id="amount-b" autocomplete="off" inputmode="decimal" placeholder="0.00" readonly>
+                <input id="amount-b" autocomplete="off" inputmode="decimal" placeholder="0.00" readonly disabled>
                 <label class="token"><span class="coin two" aria-hidden="true"></span><select id="token-b" aria-label="Second token" disabled></select></label>
               </div>
             </div>
