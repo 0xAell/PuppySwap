@@ -2,6 +2,8 @@
 
 **[Open PuppySwap on DogeOS testnet](https://0xaell.github.io/PuppySwap/)** · [PUPPY treasury](https://0xaell.github.io/PuppySwap/?series=puppy#treasury) · [Architecture](docs/architecture.md) · [Deployment runbook](docs/deployment.md)
 
+[Machine-readable status](https://0xaell.github.io/PuppySwap/status.json) · [Agent documentation index](llms.txt)
+
 **Much swap. Very DogeOS.**
 
 PuppySwap is a decentralized exchange for the DogeOS Chikyū testnet, with stable and volatile pools, voting escrow and gauges, and a Slipstream extension for concentrated liquidity.
@@ -10,7 +12,7 @@ PuppySwap is a decentralized exchange for the DogeOS Chikyū testnet, with stabl
 
 ## Use PuppySwap
 
-Connect an EVM wallet on DogeOS Chikyū (chain ID `6281971`). The network strip shows whether the contracts are live. While deployment is in progress, its wallet link opens the public transaction history. Wallet actions open after the release verifier confirms the contracts and seeded pools.
+The public site is a web preview unless the selected series passes its deployment checks. On DogeOS Chikyū (chain ID `6281971`), legacy PUP uses `deployment.json`; the PUPPY treasury series uses `puppy-treasury.json`. Verify each series independently against its release record and onchain receipts before treating it as live. Slipstream is a separate deployment, not a capability confirmed by either web manifest. Test assets only.
 
 | Open | What you can do on a verified deployment |
 | --- | --- |

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "name": "PuppySwap",
+  "website": "https://0xaell.github.io/PuppySwap/",
+  "source": "https://github.com/0xAell/PuppySwap",
+  "documentation": "https://0xaell.github.io/PuppySwap/llms.txt",
+  "statusType": "static_discovery_metadata",
+  "availability": "requires_chain_verification",
+  "network": {
+    "name": "DogeOS Chikyū",
+    "chainId": 6281971,
+    "testnet": true,
+    "explorer": "https://blockscout.testnet.dogeos.com/"
+  },
+  "series": [
+    {
+      "id": "legacy",
+      "name": "Legacy PUP AMM",
+      "ui": "https://0xaell.github.io/PuppySwap/",
+      "expectedManifest": "https://0xaell.github.io/PuppySwap/deployment.json",
+      "expectedReleaseRecord": "https://github.com/0xAell/PuppySwap/blob/main/deployments/dogeos-testnet.json",
+      "verificationGuide": "https://github.com/0xAell/PuppySwap/blob/main/docs/deployment.md"
+    },
+    {
+      "id": "puppy",
+      "name": "PUPPY treasury",
+      "ui": "https://0xaell.github.io/PuppySwap/?series=puppy#treasury",
+      "expectedManifest": "https://0xaell.github.io/PuppySwap/puppy-treasury.json",
+      "expectedReleaseRecord": "https://github.com/0xAell/PuppySwap/blob/main/deployments/puppy-treasury.json",
+      "verificationGuide": "https://github.com/0xAell/PuppySwap/blob/main/docs/treasury-release.md"
+    }
+  ],
+  "separateComponents": [
+    {
+      "id": "slipstream",
+      "guide": "https://github.com/0xAell/PuppySwap/blob/main/slipstream/README.md",
+      "verifiedByWebManifests": false
+    }
+  ],
+  "verificationNote": "Expected manifest and record links may not exist. Verify the selected series using published release records, successful onchain receipts and contract checks. This file does not assert live availability."
+}

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'app/**'
+      - 'llms.txt'
       - 'deployments/**'
       - 'script/check-release.mjs'
       - 'script/treasury-release.mjs'

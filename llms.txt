@@ -2,11 +2,13 @@
 
 > PuppySwap is a DogeOS Chikyū EVM testnet DEX with Aerodrome-derived stable and volatile AMM pools, voting escrow, gauges, and a Slipstream concentrated-liquidity extension.
 
-The testnet chain ID is 6281971. Contract source and dry-run output describe the intended deployment. The receipt-backed record described in the deployment runbook establishes verified addresses and transactions.
+The DogeOS Chikyū testnet chain ID is 6281971. The public site is a web preview unless a series passes deployment checks. Legacy PUP and demo stablecoins use deployment.json and deployments/dogeos-testnet.json. The PUPPY treasury series uses puppy-treasury.json and deployments/puppy-treasury.json. Verify each series independently against its release record and successful onchain receipts. Slipstream is separate. Do not infer live contracts from a site build, source code or dry-run addresses.
 
 ## Overview
 
-- [Public testnet site](https://0xaell.github.io/PuppySwap/): Swap, pool positions, gauges, escrow voting and test token faucets.
+- [Public testnet UI](https://0xaell.github.io/PuppySwap/): Swap, pool, gauge, escrow voting and faucet interface, subject to series-specific verification.
+- [PUPPY treasury UI](https://0xaell.github.io/PuppySwap/?series=puppy#treasury): Reserve, settlement and protocol-owned liquidity interface.
+- [Deployment discovery status](https://0xaell.github.io/PuppySwap/status.json): Machine-readable series, manifest locations and verification references; not a live health check.
 - [Repository README](https://raw.githubusercontent.com/0xAell/PuppySwap/main/README.md): Project scope, component map, network settings, and setup.
 - [Repository guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/AGENTS.md): Where to find each component and how to run its checks.
 

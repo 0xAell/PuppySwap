@@ -12,6 +12,11 @@ export default defineConfig({
     generateBundle() {
       this.emitFile({
         type: 'asset',
+        fileName: 'llms.txt',
+        source: readFileSync(new URL('../llms.txt', import.meta.url), 'utf8'),
+      })
+      this.emitFile({
+        type: 'asset',
         fileName: 'LICENSE.txt',
         source: readFileSync(new URL('./LICENSE', import.meta.url), 'utf8'),
       })
