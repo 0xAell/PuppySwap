@@ -61,7 +61,26 @@ try {
     if (method !== 'eth_sendTransaction' || params[0]?.from?.toLowerCase() !== owner.toLowerCase()) {
       throw Error('Unsupported local wallet method ' + method)
     }
-    return local.request({ method, params })
+    let hash
+    try {
+      hash = await local.request({ method, params })
+    } catch (error) {
+      console.error('Local wallet RPC:', error.shortMessage, error.details)
+      throw error
+    }
+    const receipt = await local.waitForTransactionReceipt({ hash, pollingInterval: 80 })
+    if (receipt.status !== 'success') {
+      const tx = await local.getTransaction({ hash })
+      console.error(
+        'Reverted local receipt',
+        hash,
+        'gas used',
+        receipt.gasUsed.toString(),
+        'gas limit',
+        tx.gas.toString()
+      )
+    }
+    return hash
   })
   await context.addInitScript(() => {
     const available = [
@@ -90,15 +109,16 @@ try {
   const url = 'http://127.0.0.1:' + server.httpServer.address().port + '/'
   const balance = (token, account = owner) => read(token, erc20Abi, 'balanceOf', [account])
   async function confirmed(button, message) {
+    const prior = await ui('activity-receipt').getAttribute('href')
     await button.click()
     await page.waitForFunction(
-      (text) => {
+      ([text, prior]) => {
         const el = document.getElementById('activity')
         const status = document.getElementById('activity-status').textContent
         if (el.classList.contains('error')) throw Error(status)
-        return status === text
+        return status === text && document.getElementById('activity-receipt').getAttribute('href') !== prior
       },
-      message,
+      [message, prior],
       { timeout: 45000 }
     )
     await page.waitForFunction(() => !document.getElementById('connect').disabled)

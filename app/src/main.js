@@ -255,7 +255,7 @@ function notify(message, error = false) {
 }
 
 function session() {
-  return transactionSession({owner:account,provider:injected(),client,chain,notify,receiptLink(hash) {
+  return transactionSession({owner:account,provider:injected(),client,chain,router:deployment.router,notify,receiptLink(hash) {
     for (const id of ['receipt','activity-receipt']) {
       $(id).href = explorer + '/tx/' + hash
       $(id).hidden = false
@@ -300,6 +300,7 @@ async function submit(event) {
   busy = true
   refreshId++
   updateAction()
+  notify(order.kind === 'swap' ? 'Checking swap…' : 'Checking deposit…')
   let complete = false
   try {
     await send(order)

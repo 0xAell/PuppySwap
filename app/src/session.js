@@ -1,6 +1,6 @@
 import { createWalletClient, custom, encodeFunctionData, erc20Abi, getAddress } from 'viem'
 
-export function transactionSession({ owner, provider, client, chain, notify, receiptLink }) {
+export function transactionSession({ owner, provider, client, chain, router, notify, receiptLink }) {
   const wallet = createWalletClient({ account: owner, chain, transport: custom(provider) })
   async function checkAccount() {
     const [accounts, id] = await Promise.all([
@@ -21,9 +21,16 @@ export function transactionSession({ owner, provider, client, chain, notify, rec
       account: owner
     })
     if (functionName === 'approve' && simulation.result !== true) throw Error('The token rejected the approval.')
+    const [estimate, block] = await Promise.all([
+      client.estimateContractGas(simulation.request),
+      client.getBlock()
+    ])
+    // A later block can initialize cumulative prices and append a three-slot pool observation.
+    const buffer = estimate / 4n + (address === router ? 125_000n : 0n)
+    const gas = estimate + buffer > block.gasLimit ? block.gasLimit : estimate + buffer
     await checkAccount()
     notify('Review ' + label + ' in your wallet.')
-    const hash = await wallet.writeContract(simulation.request)
+    const hash = await wallet.writeContract({ ...simulation.request, gas })
     receiptLink(hash)
     notify('Submitted ' + label + '. Waiting for confirmation.')
     const receipt = await client.waitForTransactionReceipt({
