@@ -34,7 +34,7 @@
           <a href="#swap" aria-current="page">Swap</a><a href="#pools">Pools</a><a href="#vote">Vote</a><a href="?series=puppy#treasury" id="treasury-nav">Treasury</a><a href="#faucet">Faucet</a>
         </nav>
         <div class="account">
-          <span class="network"><span class="dot"></span>DogeOS testnet</span>
+          <span class="network" aria-label="DogeOS testnet"><span class="dot"></span><span><span class="network-chain">DogeOS </span>testnet</span></span>
           <button class="connect" id="connect" type="button" disabled>Connect wallet</button>
         </div>
       </header>
@@ -146,7 +146,17 @@
         </section>
         <section class="desk" data-page="treasury" aria-labelledby="treasury-title" hidden>
           <header class="page-heading"><div><h1 id="treasury-title">PUPPY treasury</h1><p>Test DOGE held in reserve and in protocol-owned liquidity on Chikyū.</p></div><a id="treasury-explorer" hidden target="_blank" rel="noopener noreferrer">Treasury contract ↗</a></header>
-          <p id="treasury-state" class="detail-line" role="status">Treasury balances open after the testnet release is verified.</p>
+          <article id="treasury-policy" class="pool-card">
+            <h2>Launch parameters</h2>
+            <dl>
+              <dt>Fixed supply</dt><dd>100 million PUPPY</dd>
+              <dt>Protocol share of each swap fee</dt><dd>20%</dd>
+              <dt>Settled DOGE to liquid reserve</dt><dd>70%</dd>
+              <dt>Settled DOGE to liquidity</dt><dd>30%</dd>
+            </dl>
+            <a href="https://github.com/0xAell/PuppySwap/blob/main/docs/treasury-release.md">Read the treasury release guide ↗</a>
+          </article>
+          <p id="treasury-state" class="detail-line" role="status"></p>
           <div id="treasury-live" hidden>
             <div class="panel-grid">
               <article class="pool-card"><h2>DOGE backing</h2><dl id="treasury-backing"></dl></article>
@@ -168,7 +178,7 @@
           <details class="panel" id="allocation-panel" hidden>
             <summary>Claim a published PUPPY allocation</summary>
             <p id="allocation-epoch" class="detail-line"></p>
-            <form id="allocation-form">
+            <form class="desk-form" id="allocation-form">
               <label>Allocated PUPPY<input id="allocation-amount" inputmode="decimal" autocomplete="off" required></label>
               <label>Merkle proof from the published allocation list<input id="allocation-proof" placeholder='["0x…"]' autocomplete="off" required></label>
               <button type="submit" class="action" id="allocation-claim" disabled>Claim allocation</button>

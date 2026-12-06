@@ -269,9 +269,19 @@ try {
     await page.goto(url + '?series=puppy#treasury')
     await page.waitForFunction(() => document.getElementById('network-state').textContent.startsWith('PUPPY treasury deployment pending.'))
     assert.ok(await ui('treasury-add').isDisabled())
+    assert.ok(await ui('treasury-policy').isVisible())
+    for (const width of [320,390,550,800]) {
+      await page.setViewportSize({width,height:844})
+      assert.ok(await page.evaluate(() =>
+        document.querySelector('.brand span').getBoundingClientRect().right <=
+        document.querySelector('.account').getBoundingClientRect().left
+      ), 'Header overlaps at ' + width + 'px')
+    }
+    await page.setViewportSize({width:390,height:844})
     treasuryServed = {json:market}
     await ui('refresh-network').click()
     await page.waitForFunction(() => document.getElementById('treasury-state').textContent.startsWith('Verified at block'))
+    assert.ok(await ui('treasury-policy').isHidden())
     assert.match(await ui('treasury-backing').innerText(), /DOGE inside POL/)
     assert.match(await ui('treasury-reference').innerText(), /Waiting for a fresh/)
     assert.ok(await ui('treasury-convert').isDisabled())
