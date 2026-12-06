@@ -58,6 +58,7 @@ Run `forge test` for the legacy contracts and `npm --prefix app test` for the we
 
 ## Project resources
 
+- [Proposed PUPPY testnet tokenomics](docs/puppy-treasury.md) covers the DOGE reserve, protocol-owned liquidity and a worked fee example.
 - [Security reporting](SECURITY.md)
 - [Brand assets and screenshots](docs/brand/README.md)
 - [Repository guide](AGENTS.md) and [plain-text documentation index](llms.txt)
