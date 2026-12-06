@@ -13,6 +13,7 @@ The testnet chain ID is 6281971. Contract source and dry-run output describe the
 ## Contracts and deployment
 
 - [PuppySwap architecture](https://raw.githubusercontent.com/0xAell/PuppySwap/main/docs/architecture.md): Component responsibilities, wallet boundary, and deployment verification.
+- [Proposed PUPPY treasury tokenomics](https://raw.githubusercontent.com/0xAell/PuppySwap/main/docs/puppy-treasury.md) describes testnet fee settlement into DOGE, fixed supply, protocol-owned liquidity and onchain backing metrics.
 - [Legacy AMM deployment](https://raw.githubusercontent.com/0xAell/PuppySwap/main/src/PuppyDeployment.sol): Solidity wiring for the router, voting escrow, gauges, rewards, and demo pools.
 - [Foundry integration tests](https://raw.githubusercontent.com/0xAell/PuppySwap/main/test/PuppyDeployment.t.sol): Tests for swaps, liquidity, pool fees, votes, and gauge emissions.
 - [Slipstream guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/slipstream/README.md): Concentrated-liquidity build, gauge registration, and Anvil smoke test.
