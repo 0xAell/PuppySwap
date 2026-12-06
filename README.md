@@ -1,6 +1,6 @@
 # <img src="app/public/brand/doge-mark.webp" width="44" height="44" alt=""> PuppySwap
 
-**[Open the public testnet preview](https://0xaell.github.io/PuppySwap/)** · [Architecture](docs/architecture.md) · [Deployment runbook](docs/deployment.md)
+**[Open PuppySwap on DogeOS testnet](https://0xaell.github.io/PuppySwap/)** · [Architecture](docs/architecture.md) · [Deployment runbook](docs/deployment.md)
 
 **Much swap. Very DogeOS.**
 
@@ -8,9 +8,16 @@ PuppySwap is a decentralized exchange for the DogeOS Chikyū testnet, with stabl
 
 [![PuppySwap banner with a golden Shiba Inu and Doge meme stickers](docs/brand/doge-banner.jpg)](https://0xaell.github.io/PuppySwap/)
 
-## Live preview
+## Use PuppySwap
 
-Explore the swap and liquidity interface on DogeOS Chikyū Testnet (chain ID `6281971`). Trading remains disabled in the preview until the app validates a receipt-backed deployment manifest against the testnet RPC.
+Connect an EVM wallet on DogeOS Chikyū (chain ID `6281971`). The network strip shows whether the contracts are live. While deployment is in progress, its wallet link opens the public transaction history. Wallet actions open after the release verifier confirms the contracts and seeded pools.
+
+| Open | What you can do on a verified deployment |
+| --- | --- |
+| [Swap](https://0xaell.github.io/PuppySwap/#swap) | Trade native DOGE or WDOGE for PUP, or exchange test stablecoins. Review the quoted output and slippage limit before signing. |
+| [Pools](https://0xaell.github.io/PuppySwap/#pools) | Match the pool’s reserve ratio, add or remove liquidity, stake or unstake LP tokens, and collect trading fees or gauge emissions. |
+| [Vote](https://0xaell.github.io/PuppySwap/#vote) | Lock PUP, allocate voting power to a gauge, distribute weekly emissions, claim rewards and withdraw expired locks. |
+| [Faucet](https://0xaell.github.io/PuppySwap/#faucet) | Get test DOGE for gas and claim 2,000 tPUSD and 2,000 tPCASH per wallet from the demo contracts. |
 
 [![The PuppySwap desktop preview with Doge artwork and the swap panel](docs/brand/screenshots/desktop.png)](https://0xaell.github.io/PuppySwap/)
 
@@ -21,13 +28,17 @@ Explore the swap and liquidity interface on DogeOS Chikyū Testnet (chain ID `62
 
 </details>
 
+The two seeded markets below are shown in a disposable local integration run. The cards read reserves, voting weights and staking balances directly from the contracts.
+
+[![PUP and stablecoin markets, with reserves and LP position controls](docs/brand/screenshots/pools.png)](https://0xaell.github.io/PuppySwap/#pools)
+
 ## Components
 
 | Component | Scope |
 | --- | --- |
-| [Web app](app/README.md) | Quotes swaps and liquidity deposits against the legacy router. An EVM wallet signs and sends transactions. |
+| [Web app](app/README.md) | Native DOGE trading, deposits and withdrawals, gauges, escrow voting and demo faucets. Each signed action has a receipt. |
 | [AMM and voting contracts](src/PuppyDeployment.sol) | Wires the Aerodrome-derived stable and volatile pools, PUP voting escrow, gauges, and emissions. |
-| [Slipstream](slipstream/README.md) | Adds concentrated-liquidity pools, a separate router and quoter, position NFTs, and gauges. |
+| [Slipstream](slipstream/README.md) | Separately deployable concentrated-liquidity pools, NFT positions, gauges, quoters and initialized-tick reads. |
 | [Deployment verification](script/generate-deployment.mjs) | Checks receipts, contract code presence, pool wiring, and administrative roles, and writes the deployment record and web manifest. |
 
 ## Build and verify
@@ -41,7 +52,7 @@ npm --prefix app ci
 npm --prefix app run dev
 ```
 
-Run `forge test` for the legacy contracts and `npm --prefix app test` for the web app. The [Slipstream runbook](slipstream/README.md) covers the concentrated-liquidity build and local integration test. GitHub Actions tests all three components and publishes the web build from `main`.
+Run `forge test` for the legacy contracts and `npm --prefix app test` for the web app. The [Slipstream runbook](slipstream/README.md) covers the concentrated-liquidity build and local integration test. The local browser rehearsal follows a fresh wallet through both faucets, a swap, a liquidity deposit and withdrawal, gauge rewards, escrow voting and an expired-lock withdrawal. See the [app guide](app/README.md) to reproduce it. GitHub Actions tests the components and publishes the web build from `main`.
 
 [![CI](https://github.com/0xAell/PuppySwap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xAell/PuppySwap/actions/workflows/ci.yml) [![Website](https://github.com/0xAell/PuppySwap/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/0xAell/PuppySwap/actions/workflows/pages.yml)
 

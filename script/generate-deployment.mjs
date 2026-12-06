@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { chainId, explorer, rpcUrl, validateDeployment } from '../app/src/order.js'
+import { chainId, chikyuGenesis, explorer, rpcUrl, validateDeployment } from '../app/src/order.js'
 
 const require = createRequire(new URL('../app/package.json', import.meta.url))
 const { createPublicClient, getAddress, getCreate2Address, http, isAddress, isHash, parseAbi, zeroAddress } = require('viem')
@@ -93,7 +93,7 @@ async function verifyTransactions(client, broadcast, deployer, submittedHashes) 
     const destination = transaction.to ? getAddress(transaction.to) : null
     const expectedInput = expected.input ?? expected.data
     requireCheck(destination === (expected.to ? getAddress(expected.to) : null) &&
-      (!expectedInput || transaction.input === expectedInput.toLowerCase()) &&
+      (typeof expectedInput === 'string' && transaction.input === expectedInput.toLowerCase()) &&
       transaction.value === BigInt(expected.value ?? 0),
     `On-chain transaction destination or input differs for ${hash}.`)
     let created = receipt.contractAddress ? getAddress(receipt.contractAddress) : null
@@ -275,6 +275,9 @@ async function main() {
   const client = createPublicClient({ transport: http(values['rpc-url'] ?? process.env.DOGEOS_RPC_URL ?? rpcUrl,
     { timeout: 15_000, retryCount: 2 }) })
   requireCheck(await client.getChainId() === chainId, 'The RPC is not on DogeOS Chikyū.')
+  if (!values['check-only']) {
+    requireCheck((await client.getBlock({blockNumber:0n})).hash === chikyuGenesis, 'Only public Chikyū deployments may be published.')
+  }
   const libraries = parseLibraries(broadcast)
   const transactions = await verifyTransactions(client, broadcast, addresses.deployer, submittedHashes)
   const block = await client.getBlock({ blockTag: 'latest' })
@@ -290,7 +293,9 @@ async function main() {
     ])
     return { address: contracts[key], symbol, decimals }
   })
-  const manifest = { chainId, router: contracts.router, factory: contracts.poolFactory, tokens }
+  const protocol = Object.fromEntries(['pup', 'wrappedDoge', 'voter', 'votingEscrow', 'rewardsDistributor'].map(key => [key, contracts[key]]))
+  const demoTokens = [contracts.demoUsd, contracts.demoUsdc].filter(Boolean)
+  const manifest = { chainId, router: contracts.router, factory: contracts.poolFactory, tokens, protocol, pools, demoTokens }
   validateDeployment(manifest)
   requireCheck((await client.getBlock({ blockNumber: block.number })).hash === block.hash,
     'The verification block changed. Rerun after the chain settles.')
@@ -309,7 +314,12 @@ async function main() {
     roles,
     transactions,
   }
-  if (!values['check-only']) await publish(record, manifest)
+  if (!values['check-only']) {
+    const canonical = createPublicClient({ transport:http(rpcUrl,{timeout:15000,retryCount:3}) })
+    requireCheck((await canonical.getBlock({ blockNumber:block.number })).hash === block.hash,
+      'The canonical public Chikyū RPC does not recognize the verification block.')
+    await publish(record, manifest)
+  }
   process.stdout.write(`Verified ${transactions.length} transactions and ${Object.keys(contracts).length} contract addresses.\n`)
 }
 

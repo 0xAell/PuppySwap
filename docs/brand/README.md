@@ -17,7 +17,8 @@ The artwork and mark were made for PuppySwap with ImageGen. The favicon is a sma
 
 ## Website screenshots
 
-The screenshots show the public testnet preview.
+Desktop and mobile show the testnet preview. The markets screenshot shows the app connected to a freshly seeded local integration deployment.
 
 - [Desktop](screenshots/desktop.png)
 - [Mobile](screenshots/mobile.png)
+- [Liquidity pools and position controls](screenshots/pools.png)

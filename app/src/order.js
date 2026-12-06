@@ -2,6 +2,7 @@ import { getAddress, isAddress, parseUnits, zeroAddress } from 'viem'
 
 export const chainId = 6281971
 export const rpcUrl = 'https://rpc.testnet.dogeos.com/'
+export const chikyuGenesis = '0xf9f7c524dce38b51a4d28ec2f18680773e5ba9d3f5f430d0e05f92cfeb65b1bc'
 export const explorer = 'https://dogeos-testnet.l2scan.co'
 
 function address(value) {
@@ -25,7 +26,27 @@ export function validateDeployment(deployment) {
   if (tokens.length < 2 || new Set(tokens.map(token => token.address)).size !== tokens.length) {
     throw new Error('Deployment needs at least two distinct tokens.')
   }
-  return { router: address(deployment.router), factory: address(deployment.factory), tokens }
+  const basic = { router: address(deployment.router), factory: address(deployment.factory), tokens }
+  if (deployment.protocol === undefined) return basic
+  const required = ['pup', 'wrappedDoge', 'voter', 'votingEscrow', 'rewardsDistributor']
+  const protocol = Object.fromEntries(required.map(key => [key, address(deployment.protocol[key])]))
+  const known = new Set(tokens.map(token => token.address))
+  if (!known.has(protocol.pup) || !known.has(protocol.wrappedDoge) || protocol.pup === protocol.wrappedDoge) {
+    throw new Error('The protocol tokens are missing from the manifest.')
+  }
+  if (!Array.isArray(deployment.pools) || !Array.isArray(deployment.demoTokens)) throw new Error('Missing market configuration.')
+  const pools = deployment.pools.map(pool => {
+    if (typeof pool.stable !== 'boolean' || !Array.isArray(pool.tokens) || pool.tokens.length !== 2) throw new Error('Invalid market.')
+    const pair = pool.tokens.map(address)
+    if (pair[0] === pair[1] || !pair.every(token => known.has(token))) throw new Error('Unknown pool token.')
+    return { address: address(pool.address), gauge: address(pool.gauge), stable: pool.stable, tokens: pair }
+  })
+  const demoTokens = deployment.demoTokens.map(address)
+  if (new Set(pools.map(pool => pool.address)).size !== pools.length
+      || new Set(pools.map(pool => pool.gauge)).size !== pools.length
+      || new Set(demoTokens).size !== demoTokens.length || !demoTokens.every(token => known.has(token)
+        && token !== protocol.pup && token !== protocol.wrappedDoge)) throw new Error('Invalid market or faucet addresses.')
+  return { ...basic, protocol, pools, demoTokens }
 }
 
 export function amountUnits(value, decimals) {

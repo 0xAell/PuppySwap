@@ -21,7 +21,8 @@ export const contractPaths = {
   NonfungiblePositionManager: 'contracts/periphery/NonfungiblePositionManager.sol',
   CustomSwapFeeModule: 'contracts/core/fees/CustomSwapFeeModule.sol',
   CustomUnstakedFeeModule: 'contracts/core/fees/CustomUnstakedFeeModule.sol',
-  PuppyPositionDescriptor: 'puppy/PuppyPositionDescriptor.sol'
+  PuppyPositionDescriptor: 'puppy/PuppyPositionDescriptor.sol',
+  PuppyTickLens: 'puppy/PuppyTickLens.sol'
 }
 const upstream = {
   slipstream: ['aerodrome-finance/slipstream', '5b529b4d418a6d2e394391a153dfbd0c98de937d', '88663bd5d05862a2398872d9cf6be776064f8ebeab800d5d94bae36635196421'],

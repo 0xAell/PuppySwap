@@ -8,6 +8,15 @@ PuppySwap targets DogeOS Chikyū Testnet (chain ID `6281971`). The deployment us
 | Explorer | [DogeOS L2Scan](https://dogeos-testnet.l2scan.co/) |
 | Faucet | [DogeOS test DOGE](https://faucet.testnet.dogeos.com/) |
 
+## Public launch receipts
+
+These are the first two confirmed transactions in the Chikyū deployment. The full release record and web manifest are generated after the completed sequence passes verification.
+
+| Linked library | Block | Deployed address | Transaction |
+| --- | --- | --- | --- |
+| BalanceLogicLibrary | 10,085,945 | `0xc250c1539dc6f7577288258c85d5355b86ef79fe` | [Receipt](https://dogeos-testnet.l2scan.co/tx/0x3749c6bd03c0237534b248e4ae0a0d8cdac5544a06da6362f13ee13d69b77ae0) |
+| DelegationLogicLibrary | 10,086,794 | `0xa72469640d1a5400d7e7a7cca44eef9cd184d532` | [Receipt](https://dogeos-testnet.l2scan.co/tx/0xb7782aad1edf66f51e30c7c8044ba8f3e497ec777ca9854d308573a01db21425) |
+
 ## Simulate
 
 Install Foundry, fetch recursive submodules, and use a funded testnet deployer. The admin defaults to the deployer. If they differ, the admin needs to accept the Minter team role and ProtocolGovernor veto role after deployment. Other administrative roles and the demo LP tokens go to the configured admin during setup.
@@ -49,6 +58,23 @@ node script/generate-deployment.mjs \
 ```
 
 The verifier writes `deployments/dogeos-testnet.json` and `app/public/deployment.json`. Add `--check-only` to verify without writing. Keep local keys, dry runs, and temporary wallet artifacts out of Git.
+
+## Recover an external wallet release
+
+If an external wallet loses its local history, the read-only receipt tool can rebuild the hash list. Supply the frozen plan and a block at or just before its first transaction. It locates each sender nonce and compares the actual destination, calldata, value and receipt status. A partial result is a checkpoint. The verifier requires the complete sequence.
+
+```sh
+node script/recover-receipts.mjs --broadcast .local/reviewed-plan.json \
+  --from-block FIRST_BLOCK --output .local/submitted-hashes.json
+```
+
+After the deployment generator writes both public JSON files, run the release check.
+
+```sh
+node script/check-release.mjs --require-live
+```
+
+The check reads the canonical Chikyū genesis, the verification block, protocol wiring and successful receipts from the public RPC. Pages can publish the interface in preview with both release files absent. A partial or mismatched pair fails the build. Commit the verified pair together to activate the public app. A local Anvil with the same chain ID can be exercised with `--check-only`.
 
 ## Roles
 

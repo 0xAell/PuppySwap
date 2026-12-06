@@ -6,7 +6,7 @@ The testnet chain ID is 6281971. Contract source and dry-run output describe the
 
 ## Overview
 
-- [Public testnet site](https://0xaell.github.io/PuppySwap/): Hosted web interface for swaps and liquidity deposits.
+- [Public testnet site](https://0xaell.github.io/PuppySwap/): Swap, pool positions, gauges, escrow voting and test token faucets.
 - [Repository README](https://raw.githubusercontent.com/0xAell/PuppySwap/main/README.md): Project scope, component map, network settings, and setup.
 - [Repository guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/AGENTS.md): Where to find each component and how to run its checks.
 
@@ -21,6 +21,6 @@ The testnet chain ID is 6281971. Contract source and dry-run output describe the
 ## Web and licensing
 
 - [Visual assets and screenshots](https://raw.githubusercontent.com/0xAell/PuppySwap/main/docs/brand/README.md): Logo, share card, and screenshots of the public preview.
-- [Web app guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/app/README.md): Swap and deposit UI setup and deployment manifest requirements.
+- [Web app guide](https://raw.githubusercontent.com/0xAell/PuppySwap/main/app/README.md): Wallet flows, release requirements and reproducible local browser tests.
 - [License inventory](https://raw.githubusercontent.com/0xAell/PuppySwap/main/docs/licenses.md): Upstream revisions, applicable licenses, and source reproduction.
 - [Security policy](https://raw.githubusercontent.com/0xAell/PuppySwap/main/SECURITY.md): Vulnerability reporting channel.

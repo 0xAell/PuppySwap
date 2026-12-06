@@ -8,7 +8,7 @@ PuppySwap builds a DEX for DogeOS Chikyū testnet (EVM chain ID `6281971`). Star
 | --- | --- |
 | Legacy stable and volatile AMM, voting escrow, gauges, and emissions | [PuppyDeployment.sol](src/PuppyDeployment.sol) and the pinned Aerodrome submodule at `vendor/aerodrome` |
 | Concentrated liquidity and position NFTs | [Slipstream runbook](slipstream/README.md) |
-| Web swaps, deposits, quotes, and manifest validation | [App guide](app/README.md), `app/src/main.js`, and `app/src/order.js` |
+| Wallet actions, markets, faucets, voting and manifest validation | [App guide](app/README.md), `app/src/desk.js`, `app/src/session.js`, and `app/src/protocol.js` |
 | Testnet deployment and receipt verification | [Deployment runbook](docs/deployment.md) |
 | Upstream pins, attribution, and licensing | [License inventory](docs/licenses.md) and [NOTICE.md](NOTICE.md) |
 
@@ -27,7 +27,7 @@ npm --prefix slipstream run build
 npm --prefix slipstream test
 ```
 
-Contract integration tests are in `test/PuppyDeployment.t.sol`. The Slipstream runbook documents an additional Anvil smoke test.
+Contract integration tests are in `test/PuppyDeployment.t.sol`. Run `bash script/test-web-local.sh` for the browser-and-contract rehearsal. The Slipstream runbook documents the separate NFT and tick-depth integration test.
 
 ## Deployment evidence
 

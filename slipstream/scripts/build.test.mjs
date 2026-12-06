@@ -20,6 +20,7 @@ test('CL uses the registry-facing gauge and pool ABIs', () => {
   assert.equal(method('CLGaugeFactory', 'createGauge'), toFunctionSelector('createGauge(address,address,address,address,bool)'))
   assert.equal(method('CLFactory', 'isPool'), toFunctionSelector('isPool(address)'))
   assert.equal(method('CLFactory', 'getPool'), toFunctionSelector('getPool(address,address,int24)'))
+  assert.equal(method('PuppyTickLens', 'getPopulatedTicksInWord'), toFunctionSelector('getPopulatedTicksInWord(address,int16)'))
   assert.equal(method('PuppyPositionDescriptor', 'tokenURI'), toFunctionSelector('tokenURI(address,uint256)'))
 })
 

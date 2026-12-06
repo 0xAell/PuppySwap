@@ -38,7 +38,9 @@ Set `SLIPSTREAM_RPC_URL=http://127.0.0.1:8545` and supply the local CLI signer f
 npm run smoke:local -- ../.local/deployment-addresses.json ../.local/slipstream-addresses.json
 ```
 
-This workflow creates and gauges a pool, checks position metadata, compares a quote to an executed swap, and checks NFT custody after staking and withdrawal. The smoke command requires a direct loopback Anvil RPC.
+This workflow creates and gauges a pool, checks position metadata, reads initialized ticks and liquidity across bitmap words, compares a quote to an executed swap, and checks NFT custody after staking and withdrawal. The smoke command requires a direct loopback Anvil RPC.
+
+The separate `PuppyTickLens` is a read-only endpoint for initialized ticks in a pool bitmap word. Its GPL source attribution and adaptation from the verified KittenSwap deployment appear in the [license inventory](../docs/licenses.md).
 
 ## Upstream sources
 
