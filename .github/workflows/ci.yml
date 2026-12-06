@@ -39,7 +39,29 @@ jobs:
           node-version: 24.23.0
       - run: npm ci
       - run: npm test
+      - run: node ../script/check-release.mjs
       - run: npm run build
+
+  wallet:
+    name: Wallet and epoch rehearsal
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.7.1
+      - run: npm ci
+        working-directory: app
+      - run: npx playwright install --with-deps chromium
+        working-directory: app
+      - run: bash script/test-web-local.sh
 
   slipstream:
     name: Slipstream production build and tests

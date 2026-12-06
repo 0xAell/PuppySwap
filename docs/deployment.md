@@ -50,6 +50,23 @@ node script/generate-deployment.mjs \
 
 The verifier writes `deployments/dogeos-testnet.json` and `app/public/deployment.json`. Add `--check-only` to verify without writing. Keep local keys, dry runs, and temporary wallet artifacts out of Git.
 
+## Recover an external wallet release
+
+If an external wallet loses its local history, the read-only receipt tool can rebuild the hash list. Supply the frozen plan and a block at or just before its first transaction. It locates each sender nonce and compares the actual destination, calldata, value and receipt status. A partial result is a checkpoint. The verifier requires the complete sequence.
+
+```sh
+node script/recover-receipts.mjs --broadcast .local/reviewed-plan.json \
+  --from-block FIRST_BLOCK --output .local/submitted-hashes.json
+```
+
+After the deployment generator writes both public JSON files, run the release check.
+
+```sh
+node script/check-release.mjs --require-live
+```
+
+The check reads the canonical Chikyū genesis, the verification block, protocol wiring and successful receipts from the public RPC. Pages can publish the interface in preview with both release files absent. A partial or mismatched pair fails the build. Commit the verified pair together to activate the public app. A local Anvil with the same chain ID can be exercised with `--check-only`.
+
 ## Roles
 
 The voting governor and emergency council initially point to the administrator. The deployment script includes the escrow-based ProtocolGovernor for testing and requires an explicit role change to take over voter governance. The initial testnet token allocation and seed LP tokens belong to the administrator. The team emission rate starts at zero.

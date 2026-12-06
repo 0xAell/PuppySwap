@@ -61,6 +61,14 @@ const [tokenId, liquidity] = await run(manager, positionAbi, 'mint', [{
   recipient: account.address, deadline, sqrtPriceX96: 0n,
 }])
 assert.ok(liquidity > 0n)
+for (const [word, tick, expectedNet] of [[-1, -1000, liquidity], [0, 1000, -liquidity]]) {
+  const populated = await read(contracts.PuppyTickLens, artifact('PuppyTickLens'), 'getPopulatedTicksInWord', [pool, word])
+  assert.equal(populated.length, 1)
+  assert.equal(populated[0].tick, tick)
+  assert.equal(populated[0].liquidityGross, liquidity)
+  assert.equal(populated[0].liquidityNet, expectedNet)
+}
+assert.deepEqual(await read(contracts.PuppyTickLens, artifact('PuppyTickLens'), 'getPopulatedTicksInWord', [pool, 1]), [])
 const uri = await read(manager, positionAbi, 'tokenURI', [tokenId])
 assert.equal(JSON.parse(decodeURIComponent(uri.split(',')[1])).name, `PuppySwap Position #${tokenId}`)
 const amountIn = parseEther('0.02')

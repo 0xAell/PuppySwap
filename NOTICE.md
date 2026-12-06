@@ -10,3 +10,5 @@ PuppySwap’s legacy AMM derives from Aerodrome Finance’s contracts, which in 
 | Web dependencies | [App lockfile](app/package-lock.json) | See the license accompanying each resolved dependency. |
 
 PuppySwap added its own DogeOS integration, test deployment configuration, and web interface. Refer to the [license inventory](docs/licenses.md) for details and source-reproduction instructions.
+
+The [PuppyTickLens](slipstream/contracts/PuppyTickLens.sol) bitmap reader adapts the GPL-2.0-or-later `getPopulatedTicksInWord` implementation in Algebra Integral 1.2.1 as deployed by KittenSwap. The original credits Uniswap Labs. PuppySwap changed the pool interface, compressed-tick calculation and compiler target for Slipstream. [KittenSwap contract registry](https://docs.kittenswap.finance/tokenomics/deployed-contracts) · [Verified TickLens source](https://hyperevmscan.io/address/0x652071af348a44d38be519fa17ee9183a6e38f99#code)
