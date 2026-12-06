@@ -1,6 +1,8 @@
 # PUPPY and the DOGE treasury
 
-**Proposed testnet design · DogeOS Chikyū · chain ID 6281971**
+**Testnet specification · DogeOS Chikyū · chain ID 6281971**
+
+The [release guide](treasury-release.md) documents the implemented contracts, receipt verification and operating procedures. The [treasury dashboard](https://0xaell.github.io/PuppySwap/?series=puppy#treasury) shows the public activation status.
 
 Every fee PuppySwap earns has one destination in this design. The treasury receives test DOGE directly or sells the fee asset for canonical WDOGE. Of each 100 DOGE settled, **70 DOGE goes into a liquid reserve** and **30 DOGE goes into protocol-owned PUPPY/WDOGE liquidity**, paired with PUPPY from a fixed inventory. This keeps most fee income outside the AMM while giving traders deeper liquidity as volume grows. Holders can verify the treasury’s DOGE per token. They trade PUPPY at market prices. The design gives them no right to redeem tokens for DOGE.
 

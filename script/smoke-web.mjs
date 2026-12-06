@@ -49,6 +49,8 @@ const browser = await chromium.launch()
 try {
   const context = await browser.newContext({ viewport: { width: 1380, height: 940 }, serviceWorkers: 'block' })
   let served = { status: 404, body: '' }
+  let treasuryServed = { status: 404, body: '' }
+  await context.route('**/puppy-treasury.json', route => route.fulfill(treasuryServed))
   await context.route('**/deployment.json', (route) => route.fulfill(served))
   await context.route(rpcUrl, async (route) => {
     const body = route.request().postData()
@@ -261,6 +263,36 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       'Mobile layout overflows on ' + view
     )
+  }
+  if (process.argv[3]) {
+    const market = JSON.parse(await readFile(process.argv[3], 'utf8'))
+    await page.goto(url + '?series=puppy#treasury')
+    await page.waitForFunction(() => document.getElementById('network-state').textContent.startsWith('PUPPY treasury deployment pending.'))
+    assert.ok(await ui('treasury-add').isDisabled())
+    treasuryServed = {json:market}
+    await ui('refresh-network').click()
+    await page.waitForFunction(() => document.getElementById('treasury-state').textContent.startsWith('Verified at block'))
+    assert.match(await ui('treasury-backing').innerText(), /DOGE inside POL/)
+    assert.match(await ui('treasury-reference').innerText(), /Waiting for a fresh/)
+    assert.ok(await ui('treasury-convert').isDisabled())
+    assert.ok(await ui('treasury-add').isDisabled())
+    assert.equal(await ui('treasury-explorer').getAttribute('href'), market.treasury.address.replace(/^/, 'https://dogeos-testnet.l2scan.co/address/'))
+    await go('faucet')
+    await ui('connect').click()
+    await page.getByRole('button', { name: 'Anvil QA', exact: true }).click()
+    await confirmed(page.getByRole('button', {name:'Claim test PUPPY'}), 'Claim test PUPPY confirmed.')
+    assert.equal(await balance(market.protocol.pup), parseEther('0.1'))
+    const deposit = await local.request({method:'eth_sendTransaction',params:[{from:owner,to:market.treasury.address,value:'0xde0b6b3a7640000'}]})
+    await local.waitForTransactionReceipt({hash:deposit})
+    await go('treasury')
+    await page.waitForFunction(() => !document.getElementById('treasury-settle').disabled)
+    await confirmed(ui('treasury-settle'), 'Settle DOGE confirmed.')
+    await page.waitForFunction(() => document.getElementById('treasury-backing').textContent.includes('0.7') && document.getElementById('treasury-backing').textContent.includes('0.3'))
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    await ui('series-switch').click()
+    await page.waitForFunction(() => document.getElementById('network-state').textContent.startsWith('Live on'))
+    assert.equal(await ui('token-b').inputValue(),manifest.protocol.pup)
+    console.log('Passed the PUPPY release, faucet, live DOGE split, stale-reference controls and series switch.')
   }
   assert.deepEqual(errors, [])
   console.log(

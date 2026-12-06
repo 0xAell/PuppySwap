@@ -1,4 +1,5 @@
 import { formatUnits, getAddress, parseAbi } from 'viem'
+import { verifyTreasury } from './treasury.js'
 
 export const factoryAbi = parseAbi([
   'function getPool(address,address,bool) view returns (address)',
@@ -126,8 +127,8 @@ export function tradeRequest(order, owner, deadline) {
   }
 }
 
-export async function verifyProtocol(client, config) {
-  const blockNumber = await client.getBlockNumber()
+export async function verifyProtocol(client, config, blockNumber) {
+  blockNumber ??= await client.getBlockNumber()
   async function match(address, abi, functionName, args, expected) {
     const result = await client.readContract({ address, abi, functionName, args, blockNumber })
     if (getAddress(result) !== expected) throw new Error('Contract wiring differs at ' + functionName + '.')
@@ -151,4 +152,5 @@ export async function verifyProtocol(client, config) {
       [pool.gauge, gaugeAbi, 'rewardToken', [], p.pup]
     )
   for (let i = 0; i < reads.length; i += 3) await Promise.all(reads.slice(i, i + 3).map((args) => match(...args)))
+  if (config.treasury) await verifyTreasury(client, config, blockNumber)
 }

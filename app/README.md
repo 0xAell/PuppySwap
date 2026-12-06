@@ -13,6 +13,8 @@ The exchange uses DogeOS Chikyū, chain ID `6281971`. Connect an EVM wallet that
 
 The network strip shows the current deployment status. The app enables wallet actions after verifying its manifest and contract wiring. Each write is simulated, approvals are sized to the requested amount, and the confirmed transaction is checked against what was requested. Receipts link to the public explorer.
 
+Choose **PUPPY treasury** for the fixed-supply market or **Legacy PUP markets** for the original pools. The treasury view reads reserve and LP balances at one block. It simulates proposed conversions and liquidity additions before enabling their controls. [Treasury operating guide](../docs/treasury-release.md)
+
 ## Development
 
 Use Node.js 24. Run these commands from `app/`.
