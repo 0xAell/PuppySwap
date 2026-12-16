@@ -7,6 +7,7 @@
     "node": "^22.12.0 || >=24"
   },
   "scripts": {
+    "postinstall": "node scripts/patch-playwright-semver.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
@@ -16,6 +17,7 @@
     "viem": "2.58.10"
   },
   "devDependencies": {
+    "playwright-semver": "npm:semver@6.3.2",
     "playwright": "1.66.0",
     "vite": "8.4.1"
   }
