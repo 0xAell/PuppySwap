@@ -1,3 +1,5 @@
+import { getAddress } from 'viem'
+
 // EIP-6963 providers may coexist even when the browser only exposes one legacy window.ethereum.
 export function discoverWallets(dialog, choices, onChange) {
   const announced = new Map()
@@ -51,4 +53,142 @@ export function discoverWallets(dialog, choices, onChange) {
     return select(wallets[Number(dialog.returnValue)][0])
   }
   return { current, choose }
+}
+
+export function createWalletController({
+  wallets,
+  chain,
+  rpcUrl,
+  explorer,
+  canConnect,
+  isBusy,
+  setBusy,
+  resetViews,
+  refreshViews,
+  updateAction,
+  clearStatus,
+  showError
+}) {
+  let account
+  let walletChain
+  let changedWhileBusy = false
+
+  async function syncViews() {
+    changedWhileBusy = false
+    await refreshViews()
+  }
+
+  function injected() {
+    const provider = wallets.current()
+    if (!provider?.request) throw new Error('Choose an EVM wallet to continue.')
+    return provider
+  }
+
+  async function readState(ask = false) {
+    const provider = injected()
+    const [accounts, network] = await Promise.all([
+      provider.request({ method: ask ? 'eth_requestAccounts' : 'eth_accounts' }),
+      provider.request({ method: 'eth_chainId' })
+    ])
+    account = accounts?.[0] ? getAddress(accounts[0]) : undefined
+    walletChain = Number(network)
+  }
+
+  async function handleProviderChange() {
+    resetViews()
+    account = undefined
+    walletChain = undefined
+    if (isBusy()) changedWhileBusy = true
+    let failure
+    try {
+      await readState()
+    } catch (error) {
+      failure = error
+    } finally {
+      updateAction()
+    }
+    if (!isBusy()) {
+      await syncViews()
+      if (failure) showError(failure, false)
+    } else if (failure) {
+      showError(failure, false)
+    }
+  }
+
+  async function connect(reselect = false) {
+    if (!canConnect() || isBusy()) return
+    setBusy(true)
+    updateAction()
+    const beforeAccount = account
+    const beforeChain = walletChain
+    let reset = false
+    let failure
+    try {
+      const previous = wallets.current()
+      const provider = await wallets.choose(reselect)
+      if (provider !== previous) {
+        reset = true
+        account = undefined
+        walletChain = undefined
+        resetViews()
+      }
+      await readState(!account)
+      if (walletChain !== chain.id) {
+        const chainIdHex = '0x' + chain.id.toString(16)
+        try {
+          await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: chainIdHex }] })
+        } catch (error) {
+          if (error.code !== 4902 && error.data?.originalError?.code !== 4902) throw error
+          await provider.request({
+            method: 'wallet_addEthereumChain',
+            params: [
+              {
+                chainId: chainIdHex,
+                chainName: chain.name,
+                nativeCurrency: chain.nativeCurrency,
+                rpcUrls: [rpcUrl],
+                blockExplorerUrls: [explorer]
+              }
+            ]
+          })
+        }
+        await readState()
+        if (walletChain !== chain.id) throw new Error('Select DogeOS Chikyū in your wallet.')
+      }
+      if (!account) throw new Error('Select a wallet account to continue.')
+      clearStatus()
+    } catch (error) {
+      failure = error
+    } finally {
+      setBusy(false)
+      updateAction()
+    }
+    if (failure) {
+      if (reset || account !== beforeAccount || walletChain !== beforeChain) {
+        if (!reset && account !== beforeAccount) resetViews()
+        await syncViews()
+      }
+      showError(failure, true)
+      return
+    }
+    if (!reset && account !== beforeAccount) resetViews()
+    await syncViews()
+  }
+
+  async function reconcileAfterBusy(alreadyRefreshed) {
+    if (!changedWhileBusy) return false
+    changedWhileBusy = false
+    if (!alreadyRefreshed) await syncViews()
+    return true
+  }
+
+  return {
+    account: () => account,
+    chainId: () => walletChain,
+    injected,
+    readState,
+    connect,
+    handleProviderChange,
+    reconcileAfterBusy
+  }
 }

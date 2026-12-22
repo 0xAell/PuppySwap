@@ -1,4 +1,5 @@
 import { formatUnits, getAddress, parseAbi } from 'viem'
+import { floorAfterSlippage } from './order.js'
 import { verifyTreasury } from './treasury.js'
 
 export const factoryAbi = parseAbi([
@@ -94,6 +95,23 @@ export function voteWindow(timestamp, lastVote = 0n, exempt = false) {
   if (timestamp <= start + 3600n) return 'Voting opens one hour after the epoch begins.'
   if (!exempt && timestamp > start + WEEK - 3600n) return 'The regular voting window has closed for this epoch.'
   return ''
+}
+
+export async function quoteLiquidityOrder(readQuote, { from, to, stable, factory, rawA, rawB, bps, nativeIn }) {
+  const [first, second, shares] = nativeIn
+    ? await readQuote([to.address, from.address, stable, factory, rawB, rawA])
+    : await readQuote([from.address, to.address, stable, factory, rawA, rawB])
+  if (!shares) throw new Error('This pool cannot quote the entered amounts.')
+  const [useA, useB] = nativeIn ? [second, first] : [first, second]
+  return {
+    rawA,
+    rawB,
+    useA,
+    useB,
+    shares,
+    minA: floorAfterSlippage(useA, bps),
+    minB: floorAfterSlippage(useB, bps)
+  }
 }
 
 export function tradeRequest(order, owner, deadline) {

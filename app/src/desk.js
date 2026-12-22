@@ -504,6 +504,7 @@ export function createDesk({ client, state, run, selectMarket, notify }) {
       ++lockRead
       ++quoteId
       removal = undefined
+      allocationAvailable = false
       $('lock-id').value = ''
       $('lock-summary').textContent = ''
       $('lock-ids').replaceChildren()

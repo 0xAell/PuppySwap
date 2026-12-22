@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { tradeRequest, verifyProtocol, voteWindow, WEEK } from './protocol.js'
+import { quoteLiquidityOrder, tradeRequest, verifyProtocol, voteWindow, WEEK } from './protocol.js'
 import { validateDeployment } from './order.js'
 
 const addr = (n) => '0x' + n.toString(16).padStart(40, '0')
@@ -88,4 +88,53 @@ test('refuses a mismatched gauge before wallet actions become available', async 
   await verifyProtocol(client, config)
   answers.gauges = addr(99)
   await assert.rejects(verifyProtocol(client, config), /gauges/)
+})
+test('native DOGE liquidity quotes match addLiquidityETH token-first rounding', async () => {
+  const reserves = new Map([
+    [b, 30_000_000_000_000_000_000n],
+    [a, 1_000_000n]
+  ])
+  const totalSupply = 173_205_080_756n
+  function mockQuoteAddLiquidity([tokenA, tokenB, , , amountADesired, amountBDesired]) {
+    const reserveA = reserves.get(tokenA)
+    const reserveB = reserves.get(tokenB)
+    const amountBOptimal = (amountADesired * reserveB) / reserveA
+    if (amountBOptimal <= amountBDesired) {
+      const sharesA = (amountADesired * totalSupply) / reserveA
+      const sharesB = (amountBOptimal * totalSupply) / reserveB
+      return [amountADesired, amountBOptimal, sharesA < sharesB ? sharesA : sharesB]
+    }
+    const amountAOptimal = (amountBDesired * reserveA) / reserveB
+    const sharesA = (amountAOptimal * totalSupply) / reserveA
+    const sharesB = (amountBDesired * totalSupply) / reserveB
+    return [amountAOptimal, amountBDesired, sharesA < sharesB ? sharesA : sharesB]
+  }
+  function mockAddLiquidityETH([token, , amountTokenDesired, amountTokenMin, amountETHMin], value) {
+    const [amountToken, amountETH] = mockQuoteAddLiquidity([token, b, false, factory, amountTokenDesired, value])
+    assert.ok(amountToken >= amountTokenMin, 'InsufficientAmountA')
+    assert.ok(amountETH >= amountETHMin, 'InsufficientAmountB')
+    return [amountToken, amountETH]
+  }
+  const rawA = 5_900_000_000_000_000n
+  const rawB = (rawA * reserves.get(a)) / reserves.get(b)
+  const quote = await quoteLiquidityOrder(async (args) => mockQuoteAddLiquidity(args), {
+    from: { address: b },
+    to: { address: a },
+    stable: false,
+    factory,
+    rawA,
+    rawB,
+    bps: 30n,
+    nativeIn: true
+  })
+  assert.equal(quote.useA, 5_880_000_000_000_000n)
+  assert.equal(quote.useB, 196n)
+  const request = tradeRequest(
+    { from: { address: b }, to: { address: a }, stable: false, ...quote, nativeIn: true, nativeOut: false, kind: 'liquidity' },
+    a,
+    90n
+  )
+  const [usedToken, usedEth] = mockAddLiquidityETH(request.args, request.value)
+  assert.equal(usedToken, quote.useB)
+  assert.equal(usedEth, quote.useA)
 })
