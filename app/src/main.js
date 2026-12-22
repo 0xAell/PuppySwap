@@ -1,12 +1,12 @@
 import {
   createPublicClient, defineChain, erc20Abi, formatUnits,
-  getAddress, http, zeroAddress
+  http, zeroAddress
 } from 'viem'
 import { amountUnits, chainId, explorer, floorAfterSlippage, rpcUrl, slippageBps, loadSeriesManifest } from './order.js'
-import { factoryAbi, readable, routerAbi, tradeRequest, verifyProtocol } from './protocol.js'
+import { factoryAbi, quoteLiquidityOrder, readable, routerAbi, tradeRequest, verifyProtocol } from './protocol.js'
 import { transactionSession } from './session.js'
 import { createDesk } from './desk.js'
-import { discoverWallets } from './wallets.js'
+import { createWalletController, discoverWallets } from './wallets.js'
 import './style.css'
 
 const chain = defineChain({
@@ -22,8 +22,6 @@ const $ = id => document.getElementById(id)
 const fields = ['amount-a', 'amount-b', 'token-a', 'token-b', 'pool-type', 'slippage', 'direction', 'swap-mode', 'liquidity-mode']
 const dash = '—'
 let deployment
-let account
-let walletChain
 let mode = 'swap'
 let busy = false
 let pendingOrder
@@ -55,11 +53,13 @@ function router(functionName, args = []) {
 
 function selections() {
   const [from, to] = ['token-a', 'token-b'].map(id => deployment.tokens[$(id).selectedIndex])
-  if (!from || !to || from.address === to.address) throw new Error('Choose two different tokens.')
+  if (!from || !to) throw new Error('Choose two different tokens.')
   return { from, to, stable: $('pool-type').value === 'stable' }
 }
 
 function updateAction() {
+  const account = wallet.account()
+  const walletChain = wallet.chainId()
   $('connect').disabled = busy || !deployment
   $('native').disabled = busy || !deployment?.protocol
   $('match-reserves').disabled = busy || !marketRatio || !$('amount-a').value
@@ -90,7 +90,7 @@ function marketPanel(pair, pool, reserves, fee, shares) {
   $('shares').textContent = shares == null ? dash : readable(shares, 18)
 }
 
-async function previewOrder(pair, rawA, bps) {
+async function previewOrder(pair, rawA, bps, nativeIn) {
   const { from, to, stable } = pair
   const route = [{ from: from.address, to: to.address, stable, factory: deployment.factory }]
   if (mode === 'swap') {
@@ -99,9 +99,9 @@ async function previewOrder(pair, rawA, bps) {
     return { rawA, out, minimum: floorAfterSlippage(out, bps), route }
   }
   const rawB = amountUnits($('amount-b').value, to.decimals)
-  const [useA, useB, shares] = await router('quoteAddLiquidity', [from.address, to.address, stable, deployment.factory, rawA, rawB])
-  if (!shares) throw new Error('This pool cannot quote the entered amounts.')
-  return { rawA, rawB, useA, useB, shares, minA: floorAfterSlippage(useA, bps), minB: floorAfterSlippage(useB, bps) }
+  return quoteLiquidityOrder(args => router('quoteAddLiquidity', args), {
+    from, to, stable, factory: deployment.factory, rawA, rawB, bps, nativeIn
+  })
 }
 
 async function refresh() {
@@ -115,10 +115,12 @@ async function refresh() {
     marketPanel(pair)
     const { from, to, stable } = pair
     const wrapper = deployment.protocol?.wrappedDoge
-    const hasNative = from.address === wrapper || to.address === wrapper
+    const hasNative = from.address !== to.address && (from.address === wrapper || to.address === wrapper)
     $('native').hidden = $('native-label').hidden = !hasNative
+    if (from.address === to.address) throw new Error('Choose two different tokens.')
     const nativeIn = $('native').checked && from.address === wrapper
     const nativeOut = $('native').checked && to.address === wrapper
+    const account = wallet.account()
     const pool = await client.readContract({
       address: deployment.factory, abi: factoryAbi, functionName: 'getPool', args: [from.address, to.address, stable]
     })
@@ -150,7 +152,7 @@ async function refresh() {
       status()
       return
     }
-    const quote = await previewOrder(pair, amountUnits($('amount-a').value, from.decimals), slippageBps($('slippage').value))
+    const quote = await previewOrder(pair, amountUnits($('amount-a').value, from.decimals), slippageBps($('slippage').value), nativeIn)
     if (id !== refreshId) return
     if (mode === 'swap') {
       $('amount-b').value = exact(quote.out, to.decimals)
@@ -196,58 +198,6 @@ function selectMode(next) {
   scheduleRefresh()
 }
 
-function injected() {
-  const provider = wallets.current()
-  if (!provider?.request) throw new Error('Choose an EVM wallet to continue.')
-  return provider
-}
-
-async function walletState(ask = false) {
-  const provider = injected()
-  const [accounts, network] = await Promise.all([
-    provider.request({ method: ask ? 'eth_requestAccounts' : 'eth_accounts' }),
-    provider.request({ method: 'eth_chainId' })
-  ])
-  account = accounts[0] ? getAddress(accounts[0]) : undefined
-  walletChain = Number(network)
-}
-
-async function connect(reselect = false) {
-  if (!deployment || busy) return
-  busy = true
-  updateAction()
-  try {
-    const previous = wallets.current()
-    const provider = await wallets.choose(reselect)
-    if (provider !== previous) { account = undefined; desk.resetAccount() }
-    await walletState(!account)
-    if (walletChain !== chainId) {
-      const chainIdHex = '0x' + chainId.toString(16)
-      try {
-        await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: chainIdHex }] })
-      } catch (error) {
-        if (error.code !== 4902 && error.data?.originalError?.code !== 4902) throw error
-        await provider.request({ method: 'wallet_addEthereumChain', params: [{
-          chainId: chainIdHex, chainName: chain.name, nativeCurrency: chain.nativeCurrency, rpcUrls: [rpcUrl], blockExplorerUrls: [explorer]
-        }] })
-      }
-      await walletState()
-      if (walletChain !== chainId) throw new Error('Select DogeOS Chikyū in your wallet.')
-    }
-    if (!account) throw new Error('Select a wallet account to continue.')
-    status()
-  } catch (error) {
-    status(summaryError(error), true)
-    notify(summaryError(error),true)
-    return
-  } finally {
-    busy = false
-    updateAction()
-  }
-  refresh()
-  desk.refresh()
-}
-
 function notify(message, error = false) {
   $('activity').hidden = false
   $('activity').classList.toggle('error',error)
@@ -255,7 +205,7 @@ function notify(message, error = false) {
 }
 
 function session() {
-  return transactionSession({owner:account,provider:injected(),client,chain,router:deployment.router,notify,receiptLink(hash) {
+  return transactionSession({owner:wallet.account(),provider:wallet.injected(),client,chain,router:deployment.router,notify,receiptLink(hash) {
     for (const id of ['receipt','activity-receipt']) {
       $(id).href = explorer + '/tx/' + hash
       $(id).hidden = false
@@ -265,7 +215,7 @@ function session() {
 
 async function deskAction(label, action) {
   if (!deployment || busy) return
-  if (!account || walletChain !== chainId) { await connect(); return }
+  if (!wallet.account() || wallet.chainId() !== chainId) { await wallet.connect(); return }
   busy = true
   ++refreshId
   updateAction()
@@ -278,6 +228,7 @@ async function deskAction(label, action) {
   finally {
     busy = false
     clearQuote()
+    await wallet.reconcileAfterBusy(true)
     await Promise.all([desk.refresh(),refresh()])
   }
 }
@@ -293,7 +244,7 @@ async function send(order) {
 async function submit(event) {
   event.preventDefault()
   if (busy) return
-  if (!account || walletChain !== chainId) return connect()
+  if (!wallet.account() || wallet.chainId() !== chainId) return wallet.connect()
   if (!pendingOrder) return
   const order = pendingOrder
   $('receipt').hidden = $('activity-receipt').hidden = true
@@ -314,11 +265,14 @@ async function submit(event) {
     clearQuote()
   }
   if (complete) {
+    await wallet.reconcileAfterBusy(true)
     await refresh()
     status(order.kind === 'swap' ? 'Swap confirmed.' : 'Liquidity added.')
     notify(order.kind === 'swap' ? 'Swap confirmed.' : 'Liquidity added.')
     desk.refresh()
   } else {
+    const failure = $('status').textContent
+    if (await wallet.reconcileAfterBusy(false) && failure) status(failure, true)
     // Keep the error visible. An edit obtains a fresh quote before retrying.
     $('amount-a').focus()
   }
@@ -340,7 +294,7 @@ document.querySelector('.skip').addEventListener('click', event => {
   $('workspace').focus()
 })
 $('trade-form').addEventListener('submit', submit)
-$('connect').addEventListener('click', () => connect(true))
+$('connect').addEventListener('click', () => wallet.connect(true))
 $('swap-mode').addEventListener('click', () => selectMode('swap'))
 $('liquidity-mode').addEventListener('click', () => selectMode('liquidity'))
 $('direction').addEventListener('click', () => {
@@ -352,19 +306,34 @@ $('direction').addEventListener('click', () => {
 })
 for (const id of ['amount-a', 'amount-b', 'slippage']) $(id).addEventListener('input', scheduleRefresh)
 for (const id of ['token-a', 'token-b', 'pool-type','native']) $(id).addEventListener('change', scheduleRefresh)
-const wallets = discoverWallets($('wallet-dialog'), $('wallet-options'), async () => {
-  desk.resetAccount()
-  account = undefined
-  walletChain = undefined
-  try {
-    await walletState()
-    if (!busy) { scheduleRefresh(); desk.refresh() }
-  } catch (error) { status(summaryError(error), true) }
-  finally { updateAction() }
+const wallets = discoverWallets($('wallet-dialog'), $('wallet-options'), () => wallet.handleProviderChange())
+const wallet = createWalletController({
+  wallets,
+  chain,
+  rpcUrl,
+  explorer,
+  canConnect: () => Boolean(deployment),
+  isBusy: () => busy,
+  setBusy: value => { busy = value },
+  resetViews: () => {
+    clearTimeout(refreshTimer)
+    desk.resetAccount()
+  },
+  refreshViews: async () => {
+    clearTimeout(refreshTimer)
+    await Promise.all([refresh(), desk.refresh()])
+  },
+  updateAction: () => updateAction(),
+  clearStatus: () => status(),
+  showError: (error, includeActivity) => {
+    const message = summaryError(error)
+    status(message, true)
+    if (includeActivity) notify(message, true)
+  }
 })
 
 const desk = createDesk({
-  client, state: () => ({deployment,account,busy}), run:deskAction,notify,
+  client, state: () => ({deployment,account:wallet.account(),busy}), run:deskAction,notify,
   selectMarket(pool,kind) {
     if (busy) return
     $('token-a').value=pool.tokens[0]; $('token-b').value=pool.tokens[1]
@@ -415,7 +384,7 @@ async function start() {
     $('token-b').selectedIndex = 1
     if (config.protocol) { $('token-a').value = config.protocol.wrappedDoge; $('token-b').value = config.protocol.pup }
     $('network-state').textContent = 'Live on DogeOS Chikyū · Verified contracts'
-    if (wallets.current()) await walletState().catch(() => {})
+    if (wallets.current()) await wallet.readState().catch(() => {})
     updateAction()
     await Promise.all([refresh(),desk.refresh()])
   } catch (error) {
