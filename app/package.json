@@ -19,6 +19,7 @@
   "devDependencies": {
     "playwright-semver": "npm:semver@6.3.2",
     "playwright": "1.66.0",
-    "vite": "8.4.1"
+    "vite": "8.4.1",
+    "playwright-minimatch": "npm:minimatch@11.0.23"
   }
 }
