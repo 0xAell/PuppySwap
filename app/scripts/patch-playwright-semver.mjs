@@ -40,3 +40,9 @@ function patch() {
 }
 
 patch();
+
+// Older workspaces also call this hook directly after installing with scripts disabled.
+const project = JSON.parse(readFileSync("package.json", "utf8"));
+if (project.devDependencies?.["playwright-minimatch"]) {
+  await import("./patch-playwright-minimatch.mjs");
+}
